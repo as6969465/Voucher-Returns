@@ -791,7 +791,8 @@ const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const fromIso=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 // 組合內容物（綁定的進貨品項）：存在 layout/bom，未設定時預設只有主體商品
 const bom=i=>{const m=(S.bom||{}).map||{},v=m[PROC[i][0]];return(Array.isArray(v)?v:(INMAP[i]?[INMAP[i]]:[])).filter(id=>INB.some(r=>r[0]===id))};
-const itemArrived=id=>{const r=INB.find(x=>x[0]===id),o=S.inb[id]||{};return r&&o.arrived&&(o.qty||0)>=r[3]?fromIso(o.arrived):null};
+// 實收數達到或超過應進數即算到齊；沒填實際到貨日時，以登錄時間（或今天）當作到齊日
+const itemArrived=id=>{const r=INB.find(x=>x[0]===id),o=S.inb[id]||{};if(!r||(o.qty||0)<r[3])return null;if(o.arrived)return fromIso(o.arrived);const d=new Date(typeof o.at==='number'?o.at:Date.now());d.setHours(0,0,0,0);return d};
 // 完全到貨：所有內容物實收都達應進量且有到貨日，取最晚的到貨日
 const fullArr=i=>{const ids=bom(i);if(!ids.length)return null;const ds=ids.map(itemArrived);return ds.every(Boolean)?new Date(Math.max(...ds)):null};
 const arrCount=i=>bom(i).filter(itemArrived).length;
