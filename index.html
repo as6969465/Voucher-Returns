@@ -159,6 +159,17 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .co-ct b{font-size:13px}.co-ct span{font-size:11px;color:var(--mute)}
 .co-card .msg:empty{display:none}
 .co-card .price{width:76px}
+.trg{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px;white-space:nowrap}
+.trg b{font-size:12px}.trg label{display:inline-flex;align-items:center;gap:3px;color:var(--mute)}
+.trg .price{width:52px}
+.trg .rn{border:0;background:none;padding:0 2px;font:inherit;font-weight:700;font-size:12px;color:var(--ink);cursor:pointer;border-radius:3px}
+.trg .rn span{color:var(--mute);font-weight:400}
+.trg .rn:hover{background:var(--accent-soft);color:var(--accent)}
+.trg .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;padding:0 2px}
+.trg .x:hover{color:var(--bad)}
+.cotbl .trc{white-space:nowrap;font-family:var(--mono);font-size:12px}
+.cotbl .trc .z{color:var(--mute)}
+.cotbl th.grpH{text-align:center;border-bottom:1px solid var(--line)}
 .co-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .co-chart{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
 .co-chart svg{display:block;width:100%;height:170px}
@@ -166,6 +177,8 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .co-chart .lg2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .cotbl{max-height:460px}
 .cotbl table{min-width:640px;border-collapse:separate;border-spacing:0}
+.cotbl th,.cotbl td,.cotbl td.n,.cotbl th.n{text-align:center}
+.cotbl th:first-child,.cotbl td:first-child{text-align:left}
 .cotbl thead th{position:sticky;top:0;z-index:1;background:var(--panel)}
 .cotbl tfoot{display:none}
 .co-tot{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:9px 12px;background:var(--accent-soft);border-top:2px solid var(--accent);border-radius:0 0 6px 6px;font-size:13px}
@@ -359,7 +372,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
   <button role="tab" data-v="schedule" id="t-schedule">加工排程</button>
   <button role="tab" data-v="floor" id="t-floor">廠域儲位</button>
   <button role="tab" data-v="progress" id="t-progress">加工展開進度</button>
-  <button role="tab" data-v="cost" id="t-cost">庫存統計</button>
+  <button role="tab" data-v="cost" id="t-cost">作業統計</button>
   <button role="tab" data-v="work" id="t-work">作業紀錄</button>
 </nav>
 <button type="button" class="b admin-only" id="adSet">檢視權限</button>
@@ -574,12 +587,12 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
   </form>
 </div>
 
-<!-- 庫存統計 -->
+<!-- 作業統計 -->
 <section id="v-cost" class="stack" hidden>
   <div class="kpis" id="coKpi"></div>
   <div class="panel">
     <div class="co-bar">
-      <h2 class="one co-h">庫存統計<span>每日庫存板數與加工完成組數</span></h2>
+      <h2 class="one co-h">作業統計<span>每日庫存板數、加工組數與轉運車數</span></h2>
       <div class="co-range">
         <span class="co-lab">期間</span>
         <input type="date" id="coFrom" aria-label="起"><span class="co-dash">～</span><input type="date" id="coTo" aria-label="迄">
@@ -606,8 +619,16 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
           <button type="button" class="b p" id="maAdd">新增</button></div>
         <span class="msg" id="maMsg"></span>
       </div>
+      <div class="co-card tr-card">
+        <div class="co-ct"><b>轉運紀錄</b><span>輸入當日車數（覆蓋該日）</span></div>
+        <div class="co-row"><input type="date" id="trDate" aria-label="轉運日期">
+          <span id="trRoutes" style="display:contents"></span>
+          <button type="button" class="b sm" id="trAddRoute" title="新增轉運地點（例如：和美→台中港）">＋ 新增地點</button>
+          <button type="button" class="b p" id="trSave">儲存</button></div>
+        <span class="msg" id="trMsg"></span>
+      </div>
     </div>
-    <div class="tbl cotbl"><table><thead><tr><th>日期</th><th class="n">庫存板數</th><th class="n">較前日</th><th class="n">當日加工組數</th><th class="n">累計加工組數</th><th class="n">手動補登</th></tr></thead><tbody id="coBody"></tbody><tfoot id="coFoot"></tfoot></table></div>
+    <div class="tbl cotbl"><table><thead id="coHead"></thead><tbody id="coBody"></tbody><tfoot id="coFoot"></tfoot></table></div>
     <div class="co-tot" id="coTot"></div>
     <div class="co-chart" id="coChart" aria-label="每日庫存板數與加工組數趨勢"></div>
     <p class="note">庫存板數＝按「結算」當下使用中的儲位格數（一格一板），未結算的日子沿用前一次結算；加工組數＝當天累計完成數減前一天。紀錄從開始使用本功能後才有。</p>
@@ -682,7 +703,7 @@ let db=null,user=null,canWrite=false,dbWritable=true;
 let isAdmin=false;try{isAdmin=sessionStorage.getItem('fb27-admin')==='1'}catch(e){}
 // 本機測試環境（localhost）一律保持管理者登入，正式站不受影響
 if(['localhost','127.0.0.1'].includes(location.hostname))isAdmin=true;
-const TABS={inbound:'商品進貨排程',schedule:'加工排程',floor:'廠域儲位',progress:'加工展開進度',cost:'庫存統計',work:'作業紀錄'};
+const TABS={inbound:'商品進貨排程',schedule:'加工排程',floor:'廠域儲位',progress:'加工展開進度',cost:'作業統計',work:'作業紀錄'};
 const DEF_VIS={inbound:true,schedule:true,floor:true,progress:true,cost:false,work:true};
 const adminCfg=()=>S.admin||{};
 const visible=v=>isAdmin||Object.assign({},DEF_VIS,adminCfg().visible||{})[v]!==false;
@@ -1585,7 +1606,9 @@ function renderCost(){
   if(!coFrom.dataset.user||!coFrom.value)coFrom.value=start;
   coFrom.min=coTo.min=start;if(coFrom.value<start)coFrom.value=start;
   if(!coTo.dataset.user||!coTo.value)coTo.value=today;
-  if(!stDate.value)stDate.value=today;stDate.max=today;if(!maDate.value)maDate.value=today;
+  if(!stDate.value)stDate.value=today;stDate.max=today;if(!maDate.value)maDate.value=today;if(!trDate.value){trDate.value=today;trFill()}else trBuild();trDate.max=today;
+  const RT=trRoutes(),sumTr=Object.fromEntries(RT.map(r=>[r.id,{f:0,h:0}]));
+  coHead.innerHTML=`<tr><th>日期</th><th class="n">庫存板數</th><th class="n">當日加工組數</th>${RT.map(r=>`<th class="n">${esc(r.n)}<br><small>全拖／半拖</small></th>`).join('')}<th class="n">車數</th><th class="n">手動補登</th></tr>`;
   const pal=(S.days||{}).list||{},pro=(S.proclog||{}).days||{},man=(S.stockadd||{}).list||{};
   const manCum=k=>Object.keys(man).filter(x=>x<=k).reduce((s,x)=>s+(+man[x].sets||0),0);
   const a=isoP(coFrom.value),b=isoP(coTo.value<coFrom.value?coFrom.value:coTo.value);
@@ -1594,17 +1617,19 @@ function renderCost(){
     const k=isoD(d),prev=new Date(d);prev.setDate(prev.getDate()-1);
     const m=man[k]||{},pallets=carry(pal,k)+(+m.pal||0),tot=carry(pro,k)+manCum(k),sets=Math.max(0,carry(pro,k)-carry(pro,isoD(prev)))+(+m.sets||0);
     const pk=isoD(prev),prevPal=carry(pal,pk)+(+(man[pk]||{}).pal||0);
-    sumPal+=pallets;sumSet+=sets;maxPal=Math.max(maxPal,pallets);data.push({d,k,pallets,sets,tot,m,diff:pallets-prevPal});
+    sumPal+=pallets;sumSet+=sets;maxPal=Math.max(maxPal,pallets);const t=trDay(k);RT.forEach(r=>{sumTr[r.id].f+=t[r.id].f;sumTr[r.id].h+=t[r.id].h});data.push({d,k,pallets,sets,tot,m,t,diff:pallets-prevPal});
   });
   const pmax=Math.max(1,maxPal);
-  data.slice().reverse().forEach(({d,k,pallets,sets,tot,m,diff})=>{
+  const trc=(f,h)=>`<span class="trc">${f?num(f):'<span class="z">0</span>'}／${h?num(h):'<span class="z">0</span>'}</span>`;
+  data.slice().reverse().forEach(({d,k,pallets,sets,tot,m,t,diff})=>{const cars=RT.reduce((a,r)=>a+t[r.id].f+t[r.id].h,0);
     const wd=d.getDay(),df=diff>0?`<span class="up">▲ ${num(diff)}</span>`:diff<0?`<span class="dn">▼ ${num(-diff)}</span>`:'<span class="zero">—</span>';
-    rows.push(`<tr class="${k===today?'today':''} ${wd===0||wd===6?'we':''}"><td>${fmt(d)}（${'日一二三四五六'[wd]}）${k===today?' <span class="pill s-ok">今天</span>':''}</td><td class="n"><span class="pb"><i style="width:${Math.round(pallets/pmax*80)}px"></i>${num(pallets)}</span></td><td class="n">${df}</td><td class="n">${sets?num(sets):'<span class="zero">0</span>'}</td><td class="n">${num(tot)}</td><td class="n">${man[k]?`${m.pal?'板 +'+num(m.pal)+' ':''}${m.sets?'組 +'+num(m.sets):''}${canWrite?` <button type="button" class="b sm" data-madel="${k}" aria-label="刪除手動補登">✕</button>`:''}`:''}</td></tr>`);
+    rows.push(`<tr class="${k===today?'today':''} ${wd===0||wd===6?'we':''}"><td>${fmt(d)}（${'日一二三四五六'[wd]}）${k===today?' <span class="pill s-ok">今天</span>':''}</td><td class="n">${num(pallets)}</td><td class="n">${sets?num(sets):'<span class="zero">0</span>'}</td>${RT.map(r=>`<td class="n">${trc(t[r.id].f,t[r.id].h)}</td>`).join('')}<td class="n">${cars?'<b>'+num(cars)+'</b>':'<span class="zero">—</span>'}</td><td class="n">${man[k]?`${m.pal?'板 +'+num(m.pal)+' ':''}${m.sets?'組 +'+num(m.sets):''}${canWrite?` <button type="button" class="b sm" data-madel="${k}" aria-label="刪除手動補登">✕</button>`:''}`:''}</td></tr>`);
   });
-  coBody.innerHTML=rows.join('')||'<tr><td colspan="6" class="note">這段期間沒有資料。</td></tr>';
+  coBody.innerHTML=rows.join('')||'<tr><td colspan="${5+RT.length}" class="note">這段期間沒有資料。</td></tr>';
+  const trAll=RT.reduce((a,r)=>a+sumTr[r.id].f+sumTr[r.id].h,0);
   // 合計：表格匯出用（隱藏的 tfoot）＋表格下方固定的合計列（不在捲動區內，避免捲動時被資料穿透）
-  coFoot.innerHTML=`<tr><td>合計（${data.length} 天）</td><td class="n">${num(sumPal)} 板日</td><td class="n">平均 ${num(data.length?sumPal/data.length:0)} 板</td><td class="n">${num(sumSet)}</td><td></td><td></td></tr>`;
-  coTot.innerHTML=`<span class="ttl">合計（${data.length} 天）</span><span>庫存<b>${num(sumPal)}</b> 板日</span><span>平均<b>${num(data.length?sumPal/data.length:0)}</b> 板／天</span><span>最高<b>${num(maxPal)}</b> 板</span><span>加工<b>${num(sumSet)}</b> 組</span>`;
+  coFoot.innerHTML=`<tr><td>合計（${data.length} 天）</td><td class="n">${num(sumPal)} 板日</td><td class="n">${num(sumSet)}</td>${RT.map(r=>`<td class="n">${sumTr[r.id].f}／${sumTr[r.id].h}</td>`).join('')}<td class="n">${trAll}</td><td></td></tr>`;
+  coTot.innerHTML=`<span class="ttl">合計（${data.length} 天）</span><span>庫存<b>${num(sumPal)}</b> 板日</span><span>平均<b>${num(data.length?sumPal/data.length:0)}</b> 板／天</span><span>最高<b>${num(maxPal)}</b> 板</span><span>加工<b>${num(sumSet)}</b> 組</span><span>轉運<b>${num(trAll)}</b> 車（全拖 ${num(RT.reduce((a,r)=>a+sumTr[r.id].f,0))}・半拖 ${num(RT.reduce((a,r)=>a+sumTr[r.id].h,0))}｜${RT.map(r=>`${esc(r.n)} ${num(sumTr[r.id].f+sumTr[r.id].h)}`).join('・')}）</span>`;
   // 趨勢圖：長條＝庫存板數，折線＝當日加工組數
   const W=Math.max(320,coChart.clientWidth||800),H=170,pl=36,pr=40,pt=10,pb=22,n=data.length,bw=(W-pl-pr)/Math.max(1,n),smax=Math.max(1,...data.map(x=>x.sets));
   const y1=v=>pt+(H-pt-pb)*(1-v/pmax),y2=v=>pt+(H-pt-pb)*(1-v/smax);
@@ -1632,7 +1657,7 @@ coExport.addEventListener('click',()=>{
   const tb=coBody.closest('table'),q=s=>{s=String(s).replace(/\s+/g,' ').replace(/✕/g,'').trim();return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const lines=[...tb.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>q(c.textContent)).join(','));
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`大肚庫存統計_${coFrom.value}_${coTo.value}.csv`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`大肚作業統計_${coFrom.value}_${coTo.value}.csv`;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 });
 stGo.addEventListener('click',async()=>{
@@ -1642,6 +1667,60 @@ stGo.addEventListener('click',async()=>{
   if(had!=null&&!confirm(`${d} 已結算過（${had} 板），要以目前儲位庫存重新結算嗎？`))return;
   stGo.disabled=true;const p=await snapDay(d);stGo.disabled=false;
   stMsg.className='msg '+(p>=0?'ok':'err');stMsg.textContent=p>=0?`${d} 已結算：${p} 板`:'結算失敗，請再試一次';renderCost();
+});
+// 轉運紀錄：fb27_layout/transport {routes:[{id,n}], days:{日期:{路線id:{f:全拖車數,h:半拖車數}}}}
+// 舊格式（f1/h1＝和美→仁武、f2/h2＝和美→大肚）讀取時自動轉換
+const DEF_ROUTES=[{id:'r1',n:'和美→仁武'},{id:'r2',n:'和美→大肚'}];
+const trRoutes=()=>((S.transport||{}).routes&&S.transport.routes.length?S.transport.routes:DEF_ROUTES);
+function trDay(k){const d=(((S.transport||{}).days)||{})[k]||{},o={};
+  trRoutes().forEach(r=>{const v=d[r.id]||{};o[r.id]={f:+v.f||0,h:+v.h||0}});
+  if(d.f1||d.h1){o.r1=o.r1||{f:0,h:0};o.r1.f+=+d.f1||0;o.r1.h+=+d.h1||0}
+  if(d.f2||d.h2){o.r2=o.r2||{f:0,h:0};o.r2.f+=+d.f2||0;o.r2.h+=+d.h2||0}
+  return o}
+async function saveTransport(t){S.transport=t;renderCost();if(!db)return true;try{await db.doc('layout/transport').set(Object.assign({},t,{at:Date.now()}));return true}catch(e){return false}}
+function trBuild(){
+  if(trRoutes.sig===JSON.stringify(trRoutes()))return;trRoutes.sig=JSON.stringify(trRoutes());
+  trRoutes_el().innerHTML=trRoutes().map(r=>`<span class="trg" data-r="${r.id}"><button type="button" class="rn" data-rren="${r.id}" title="點擊修改地點名稱">${esc(r.n)} <span aria-hidden="true">✎</span></button>
+    <label>全拖<input type="number" data-rf="${r.id}" min="0" step="1" inputmode="numeric" class="price" placeholder="0" aria-label="全拖車 ${esc(r.n)}"></label>
+    <label>半拖<input type="number" data-rh="${r.id}" min="0" step="1" inputmode="numeric" class="price" placeholder="0" aria-label="半拖車 ${esc(r.n)}"></label>
+    <button type="button" class="x" data-rdel="${r.id}" title="移除地點 ${esc(r.n)}" aria-label="移除地點 ${esc(r.n)}">✕</button></span>`).join('');
+  trFill(true)}
+const trRoutes_el=()=>document.getElementById('trRoutes');
+function trFill(force){trBuild();const t=trDay(trDate.value);
+  trRoutes_el().querySelectorAll('input').forEach(el=>{if(!force&&document.activeElement===el)return;const id=el.dataset.rf||el.dataset.rh,v=(t[id]||{})[el.dataset.rf?'f':'h'];el.value=v?v:''});
+  if(force!==true)trMsg.textContent=''}
+trDate.addEventListener('change',()=>trFill());
+trSave.addEventListener('click',async()=>{
+  if(!canWrite)return;const d=trDate.value||dayKey();
+  if(d>dayKey()){trMsg.className='msg err';trMsg.textContent='不能輸入未來日期';return}
+  const v={};let n=0;
+  trRoutes().forEach(r=>{const g=s=>Math.max(0,Math.round(+(trRoutes_el().querySelector(`[data-r${s}="${r.id}"]`)||{}).value||0));const f=g('f'),h=g('h');if(f||h){v[r.id]={f,h};n+=f+h}});
+  const t=Object.assign({routes:trRoutes()},S.transport||{}),days=Object.assign({},t.days);
+  if(n)days[d]=v;else delete days[d];
+  const ok=await saveTransport({routes:trRoutes(),days});
+  trMsg.className='msg '+(ok?'ok':'err');trMsg.textContent=ok?`${d} 已儲存：共 ${n} 車`:'儲存失敗，請再試一次';
+});
+trAddRoute.addEventListener('click',async()=>{
+  if(!canWrite)return;const n=(prompt('新增轉運地點名稱（例如：和美→台中港）：')||'').trim().slice(0,20);if(!n)return;
+  if(trRoutes().some(r=>r.n===n)){trMsg.className='msg err';trMsg.textContent=`「${n}」已存在`;return}
+  const routes=[...trRoutes(),{id:'r'+Date.now().toString(36),n}];
+  const ok=await saveTransport({routes,days:Object.assign({},(S.transport||{}).days)});
+  trMsg.className='msg '+(ok?'ok':'err');trMsg.textContent=ok?`已新增地點「${n}」`:'儲存失敗，請再試一次';
+});
+trRoutes_el().addEventListener('click',async e=>{
+  const rn=e.target.closest('[data-rren]');
+  if(rn&&canWrite){const r=trRoutes().find(x=>x.id===rn.dataset.rren);if(!r)return;
+    const n=(prompt('修改地點名稱：',r.n)||'').trim().slice(0,20);if(!n||n===r.n)return;
+    if(trRoutes().some(x=>x.n===n&&x.id!==r.id)){trMsg.className='msg err';trMsg.textContent=`「${n}」已存在`;return}
+    // 只改名稱，路線 id 不變，已記錄的車數會跟著新名稱
+    const ok=await saveTransport({routes:trRoutes().map(x=>x.id===r.id?{id:x.id,n}:x),days:Object.assign({},(S.transport||{}).days)});
+    trMsg.className='msg '+(ok?'ok':'err');trMsg.textContent=ok?`已將「${r.n}」改名為「${n}」`:'儲存失敗，請再試一次';return}
+  const b=e.target.closest('[data-rdel]');if(!b||!canWrite)return;const r=trRoutes().find(x=>x.id===b.dataset.rdel);if(!r)return;
+  if(trRoutes().length<=1){trMsg.className='msg err';trMsg.textContent='至少要保留一個地點';return}
+  const used=Object.keys(((S.transport||{}).days)||{}).filter(k=>{const v=trDay(k)[r.id];return v&&(v.f||v.h)}).length;
+  if(!confirm(`移除地點「${r.n}」？${used?`\n已有 ${used} 天的車數紀錄，移除後這些車數不再顯示與計入合計（資料仍保留，重新新增同名地點不會自動恢復）。`:''}`))return;
+  const ok=await saveTransport({routes:trRoutes().filter(x=>x.id!==r.id),days:Object.assign({},(S.transport||{}).days)});
+  trMsg.className='msg '+(ok?'ok':'err');trMsg.textContent=ok?`已移除地點「${r.n}」`:'儲存失敗，請再試一次';
 });
 async function saveStockAdd(list){S.stockadd={list};renderCost();if(db){try{await db.doc('layout/stockadd').set({list,at:Date.now()});return true}catch(e){return false}}return true}
 maAdd.addEventListener('click',async()=>{
@@ -1833,6 +1912,7 @@ async function connectFirestore(){
   db.doc('layout/bom').onSnapshot(d=>{S.bom=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/days').onSnapshot(d=>{S.days=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/stockadd').onSnapshot(d=>{S.stockadd=d.exists?d.data():null;emit()},()=>{});
+  db.doc('layout/transport').onSnapshot(d=>{S.transport=d.exists?d.data():null;if(view==='cost')trFill();emit()},()=>{});
   db.doc('layout/worklog').onSnapshot(d=>{S.worklog=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/proclog').onSnapshot(d=>{S.proclog=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/DD3').onSnapshot(d=>{if(d.exists&&!editMode){S.layout=layoutDec(d.data());emit()}},()=>{});
