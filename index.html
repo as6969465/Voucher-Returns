@@ -89,6 +89,27 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .masep{width:1px;align-self:stretch;background:var(--line);margin:0 4px}
 .xlmap{display:grid;grid-auto-rows:20px;gap:1px}
 .xlmap .xc{height:auto;padding:0;border-radius:2px;min-width:0}
+/* 進出貨編輯中：地圖外圍柔邊發光外框，提示目前可點選入庫／出庫 */
+.floor{transition:box-shadow .25s}
+.floor.io-on{box-shadow:0 0 0 2px var(--accent),0 0 18px 4px color-mix(in srgb,var(--accent) 45%,transparent);animation:ioGlow 2.4s ease-in-out infinite}
+@keyframes ioGlow{50%{box-shadow:0 0 0 2px var(--accent),0 0 28px 8px color-mix(in srgb,var(--accent) 30%,transparent)}}
+@media (prefers-reduced-motion:reduce){.floor.io-on{animation:none}}
+.ed-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.ed-title b{display:block;font-size:15px}.ed-title span{font-size:12.5px;color:var(--mute)}
+.ed-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ed-sp{flex:1}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg label{cursor:pointer}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;padding:7px 14px;font-size:13px;border-right:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--accent);color:#fff;font-weight:700}
+.seg input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-3px}
+.b.sm{font-size:12px;padding:5px 10px}
+.ed-hint{margin:10px 0 4px;padding:10px 12px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:4px;font-size:13px;line-height:1.7}
+.ed-hint ol{margin:0;padding-left:20px}
+.ed-marks{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+.ed-marks summary{cursor:pointer;font-size:13px;font-weight:700;padding:4px 0}
+.xlmap .xc .xn{display:block;font-family:var(--mono);font-size:9px;font-weight:700;line-height:18px;text-align:center;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;pointer-events:none}
 .plan.editing .xlmap .xl-l{cursor:pointer;text-decoration:underline dotted}
 .xlmap .xa[class]{border-style:solid;font-weight:700}
 .xlmap .xa.xa0{background:rgba(168,85,247,.16);border-color:#a855f7;color:#a855f7}
@@ -398,27 +419,34 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
       <span class="cnt" id="flTitle"></span>
     </div>
     <div class="editor" id="editor" hidden>
-      <p class="note">點格子可禁用／恢復單格；點代號（如 J1）可一次禁用／恢復該代號全部儲格。禁用的格子顯示斜線，不能入庫。有庫存的格子不能禁用。按「編輯中（點此儲存）」儲存。</p>
-      <div class="tools xlonly" role="radiogroup" aria-label="儲格編輯工具">
-        <label class="datepick"><input type="radio" name="edTool" value="off" checked> 禁用／恢復</label>
-        <label class="datepick"><input type="radio" name="edTool" value="add"> 新增儲格</label>
-        <label class="datepick">代號<input id="edCode" size="5" placeholder="如 J1" style="width:70px"></label>
-        <label class="datepick"><input type="radio" name="edTool" value="del"> 刪除儲格</label>
-        <label class="datepick"><input type="radio" name="edTool" value="move"> 框選移動</label>
-        <button type="button" class="b" id="edClear">全部恢復</button>
-        <button type="button" class="b" id="edCellReset">儲格恢復檔案預設</button>
+      <div class="ed-head">
+        <div class="ed-title"><b>編輯儲位</b><span>選擇工具後在下方地圖操作；完成請按上方橘色「編輯中（點此儲存）」，放棄請按「取消編輯」。</span></div>
+        <button type="button" class="b" id="edCancel">取消編輯</button>
       </div>
-      <p class="note xlonly">新增儲格：點地圖上空白格子即直接新增一格（任何工具下皆可；代號未填時沿用相鄰儲格代號，沒有相鄰儲格會詢問；新代號會自動在下方加上代號標籤）。刪除儲格：點儲格即刪除（有庫存不可刪）。框選移動：在空白處拖曳拉框選取多格（Shift 加選），再拖曳任一已選儲格整批移動；整個代號的儲格都被選到時代號標籤一起移動。標的物：直接拖曳移動，拖右下角小方塊調整大小。</p>
+      <div class="ed-bar xlonly">
+        <div class="seg" role="radiogroup" aria-label="儲格編輯工具">
+          <label><input type="radio" name="edTool" value="off" checked><span>⊘ 禁用／恢復</span></label>
+          <label><input type="radio" name="edTool" value="add"><span>＋ 新增儲格</span></label>
+          <label><input type="radio" name="edTool" value="move"><span>⬚ 框選移動</span></label>
+          <label><input type="radio" name="edTool" value="del"><span>✕ 刪除儲格</span></label>
+        </div>
+        <label class="datepick" id="edCodeL">新增代號<input id="edCode" size="5" placeholder="自動" style="width:72px"></label>
+        <span class="ed-sp"></span>
+        <button type="button" class="b sm" id="edClear" title="把所有禁用的儲格恢復可用">全部恢復禁用</button>
+        <button type="button" class="b sm" id="edCellReset" title="儲格位置與代號回到檔案預設（自訂新增的儲格會移除）">儲格恢復預設</button>
+      </div>
+      <div class="ed-hint xlonly" id="edHint" aria-live="polite"></div>
+      <span class="msg" id="edMsg"></span>
       <div class="tbl zonesonly" style="max-height:none"><table><thead><tr><th>區域</th><th>排數</th><th>每排板位</th><th></th></tr></thead><tbody id="edZones"></tbody></table></div>
       <div class="tools zonesonly"><button type="button" class="b" id="edAdd">新增區域</button><button type="button" class="b" id="edReset">恢復預設</button></div>
       <label class="lab zonesonly">碼頭（以「、」分隔）<input id="edDocks"></label>
       <label class="lab zonesonly">作業區（以「、」分隔）<input id="edAreas"></label>
-      <div class="xlonly">
-        <p class="note">標的物（廁所、鐵門等）：以地圖格位的「列、欄」設定範圍（列由上而下、欄由左而右，地圖邊界會依使用範圍自動縮放；滑鼠移到儲格上可看到該格的列、欄）。</p>
+      <details class="xlonly ed-marks">
+        <summary>標的物設定（廁所、鐵門、作業區…）</summary>
+        <p class="note">可直接在地圖上拖曳標的物移動、拖右下角小方塊調整大小；或在下表以「列、欄」精確設定（滑鼠移到儲格上可看到該格的列、欄）。</p>
         <div class="tbl" style="max-height:none"><table><thead><tr><th>名稱</th><th>起列</th><th>起欄</th><th>迄列</th><th>迄欄</th><th>顏色</th><th>直排</th><th></th></tr></thead><tbody id="edMarks"></tbody></table></div>
         <div class="tools"><button type="button" class="b" id="edMarkAdd">新增標的物</button><button type="button" class="b" id="edMarkReset">標的物恢復預設</button></div>
-      </div>
-      <div class="tools"><button type="button" class="b" id="edCancel">取消</button><span class="msg" id="edMsg"></span></div>
+      </details>
     </div>
     <div class="floor"><div class="plan" id="plan"></div></div>
     <div class="legend"><span><i style="background:var(--panel);border:1px solid var(--line)"></i>空板位</span><span><i style="background:var(--accent-soft);border:1px solid var(--accent)"></i>未加工（進貨商品）</span><span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>已加工（福袋成品）</span><span><i style="background:var(--ink);"></i>已選取</span><span>點格子查看存放商品；按「編輯進出貨」後可複選格子入庫或出庫，同一板不可混放不同品項</span></div>
@@ -1016,7 +1044,7 @@ function renderFloor0(){
   const maxQ=Math.max(1,...used.map(id=>S.slots[id].qty));
   flTitle.textContent=`${ids.length} 個板位${L.blocked.length?`・${L.blocked.length} 格停用`:''}`;
   btn3d.setAttribute('aria-pressed',mode3d);btn3d.textContent=mode3d?'回到平面':'3D 檢視';btn3d.disabled=editMode;
-  btnIO.setAttribute('aria-pressed',ioMode);btnIO.textContent=ioMode?'進出貨編輯中（點此結束）':'編輯進出貨';btnIO.disabled=editMode||mode3d||!canWrite||!!HIST;plan.classList.toggle('io',ioMode);
+  btnIO.setAttribute('aria-pressed',ioMode);btnIO.textContent=ioMode?'進出貨編輯中（點此結束）':'編輯進出貨';btnIO.disabled=editMode||mode3d||!canWrite||!!HIST;plan.classList.toggle('io',ioMode);plan.parentElement.classList.toggle('io-on',ioMode);
   btnEdit.setAttribute('aria-pressed',editMode);btnEdit.textContent=editMode?'編輯中（點此儲存）':'編輯儲位';
   editor.hidden=!editMode;
   flKpi.innerHTML=[
@@ -1038,7 +1066,7 @@ function renderFloor0(){
     xlCells(L).forEach(([cid,r,c])=>{
       const id='DD-'+cid,off=L.blocked.includes(id),s=S.slots[id],it=!off&&s&&s.qty>0?ITEMS[s.item]:null,hl=q&&it&&it.name.includes(q);
       const lv=mode3d&&it?Math.max(2,Math.round(s.qty/maxQ*10)):0,sh=lv?`box-shadow:${Array.from({length:lv},(_,k)=>`-${k+1}px ${((k+1)/OBQ).toFixed(1)}px 0 var(--${it.kind===2?'ok':'accent'})`).join(',')};transform:translate(${lv}px,-${(lv/OBQ).toFixed(1)}px);z-index:${r}`:'';
-      h+=`<button type="button" class="slot xc ${off?'off':''} ${it?'f'+it.kind:''} ${hl?'hl':''} ${sel.has(id)||(editMode&&edSel.has(cid))?'sel':''}" style="grid-area:${r-r0+1}/${c-c0+1};${sh}" data-s="${id}" aria-pressed="${sel.has(id)}" aria-label="${cid}" title="${cid}（列${r-1} 欄${c}）${off?'｜停用':it?'｜'+esc(it.name)+'｜'+s.qty+' 件':'｜空'}"></button>`;
+      h+=`<button type="button" class="slot xc ${off?'off':''} ${it?'f'+it.kind:''} ${hl?'hl':''} ${sel.has(id)||(editMode&&edSel.has(cid))?'sel':''}" style="grid-area:${r-r0+1}/${c-c0+1};${sh}" data-s="${id}" aria-pressed="${sel.has(id)}" aria-label="${cid}" title="${cid}（列${r-1} 欄${c}）${off?'｜停用':it?'｜'+esc(it.name)+'｜'+s.qty+' 件':'｜空'}">${it?`<span class="xn">${it.kind===2?'P':''}${+it.seq.slice(1)}</span>`:''}</button>`;
     });
     h+='</div>';
   }else{
@@ -1138,6 +1166,16 @@ edClear.addEventListener('click',()=>{if(draft){draft.blocked=[];previewDraft()}
 edCancel.addEventListener('click',()=>{editMode=false;draft=null;renderFloor()});
 btn3d.addEventListener('click',()=>{return;mode3d=!mode3d;if(mode3d){ioMode=false;sel.clear()}try{localStorage.setItem('fb27-3d',mode3d?'1':'0')}catch(e){}renderFloor()});
 const edTool=()=>(editor.querySelector('input[name=edTool]:checked')||{}).value||'off';
+// 依目前工具顯示對應的操作說明
+const ED_HINT={
+  off:['<b>禁用／恢復</b>：讓儲格暫時不能入庫（例如柱位、走道）','點一格 → 禁用或恢復該格（顯示斜線）','點下方代號（如 J1）→ 一次禁用／恢復整個代號','點地圖空白格子 → 直接新增一格（代號沿用相鄰儲格）','有庫存的儲格不能禁用'],
+  add:['<b>新增儲格</b>','（選填）在「新增代號」輸入代號，如 J1；留空則沿用相鄰儲格的代號','點地圖上的空白格子 → 新增一格，編號自動接續（如 J1-9）','新代號會自動在下方加上代號標籤；旁邊沒有儲格又沒填代號時會詢問'],
+  move:['<b>框選移動</b>：一次搬動多格','在地圖空白處按住滑鼠拖出框，框到的儲格會反白（按住 Shift 可加選）','拖曳任一反白儲格 → 整批移動，放開即定位','整個代號的儲格都選到時，代號標籤會一起移動；壓到其他儲格或超出地圖則不移動；庫存跟著儲格走'],
+  del:['<b>刪除儲格</b>','點儲格 → 直接刪除該格','有庫存的儲格不能刪除，請先出庫','代號的最後一格被刪除時，代號標籤也會一併移除'],
+};
+function renderEdHint(){const t=edTool(),h=ED_HINT[t]||ED_HINT.off;edHint.innerHTML=`${h[0]}<ol>${h.slice(1).map(x=>`<li>${x}</li>`).join('')}</ol>`;edCodeL.style.opacity=t==='add'||t==='off'?1:.45}
+editor.addEventListener('change',e=>{if(e.target.name==='edTool'){edSel.clear();renderEdHint();if(draft)previewDraft()}});
+renderEdHint();
 function gridPos(e){
   const m=plan.querySelector('.xlmap');if(!m)return null;const b=m.getBoundingClientRect(),cs=getComputedStyle(m);
   const cols=+m.dataset.nc,cw=(b.width+1)/cols,rh=21;
