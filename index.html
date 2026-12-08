@@ -432,6 +432,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
         </div>
         <label class="datepick" id="edCodeL">新增代號<input id="edCode" size="5" placeholder="自動" style="width:72px"></label>
         <span class="ed-sp"></span>
+        <button type="button" class="b sm" id="edRenum" title="每個代號的儲格依位置由上而下、由左而右重新編為 1、2、3…；有庫存的儲格，存檔時庫存會跟著搬到新編號">依位置重新編號</button>
         <button type="button" class="b sm" id="edClear" title="把所有禁用的儲格恢復可用">全部恢復禁用</button>
         <button type="button" class="b sm" id="edCellReset" title="儲格位置與代號回到檔案預設（自訂新增的儲格會移除）">儲格恢復預設</button>
       </div>
@@ -1015,6 +1016,8 @@ function renderFloor(){
   const today=dayKey();
   if(!flDate.value)flDate.value=today;
   flDate.max=today;flToday.hidden=!HIST;
+  // 編輯中：一律顯示草稿（含重新編號後的庫存位置），避免其他資料更新時把預覽蓋回原圖
+  if(editMode&&draft&&!noEd){previewDraft();renderEditor();return}
   if(HIST){const k=S.slots;S.slots=HIST.slots;try{renderFloor0()}finally{S.slots=k}
     banner(`正在查看 ${HIST.asked} 的歷史庫存（唯讀）${HIST.from!==HIST.asked?`，資料取自 ${HIST.from||'—'} 的紀錄`:''}。按「回到今天」可恢復即時庫存。`)}
   else renderFloor0();
@@ -1134,17 +1137,47 @@ editor.addEventListener('click',e=>{
   if(e.target===edAdd){const used=draft.zones.map(z=>z.n);const n=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find(c=>!used.includes(c))||'Z1';draft.zones.push({n,r:2,b:10});renderEditor();previewDraft()}
   if(e.target===edReset){draft=JSON.parse(JSON.stringify(DEF_LAYOUT));renderEditor();previewDraft()}
 });
-function previewDraft(){const keep=S.layout;S.layout=draft;noEd=true;renderFloor();noEd=false;S.layout=keep}
+// 編輯中若有重新編號，預覽時把庫存顯示在新編號的位置
+function remapSlots(){if(!Object.keys(edRen).length)return S.slots;const o=Object.assign({},S.slots);Object.keys(edRen).forEach(k=>delete o[k]);Object.entries(edRen).forEach(([k,n])=>{if(S.slots[k])o[n]=S.slots[k]});return o}
+const slotAt=id=>{const s=remapSlots()[id];return!!(s&&s.qty>0)};
+function previewDraft(){const keep=S.layout,ks=S.slots;S.layout=draft;S.slots=remapSlots();noEd=true;try{renderFloor()}finally{noEd=false;S.layout=keep;S.slots=ks}}
+// 依位置重新編號：每個代號的儲格由上而下、由左而右編為 1、2、3…；edRen 記錄「原始儲位 id → 新 id」，存檔時把庫存搬到新編號
+let edRen={};
+function renumber(codes){
+  ensureCells();const all=codes||[...new Set(draft.cells.map(c=>c[0].replace(/-\d+$/,'')))];let n=0;
+  all.forEach(code=>{
+    const cs=draft.cells.filter(c=>c[0].startsWith(code+'-')).sort((a,b)=>a[1]-b[1]||a[2]-b[2]);
+    const step={};cs.forEach((c,i)=>{const nid=code+'-'+(i+1);if(c[0]!==nid){step['DD-'+c[0]]='DD-'+nid;c[0]=nid;n++}});
+    if(!Object.keys(step).length)return;
+    // 合併到累計對照：原始 id 經過這次改名後的新位置
+    const inv={};Object.entries(edRen).forEach(([o,cur])=>inv[cur]=o);
+    const next={};Object.entries(edRen).forEach(([o,cur])=>next[o]=step[cur]||cur);
+    Object.entries(step).forEach(([from,to])=>{if(!(from in inv))next[from]=to});
+    Object.keys(next).forEach(o=>{if(next[o]===o)delete next[o]});edRen=next;
+    draft.blocked=draft.blocked.map(id=>step[id]||id);
+  });
+  edSel.clear();return n;
+}
 async function saveLayout(){
   const names=draft.zones.map(z=>z.n);
   if(!draft.xl&&(names.some(n=>!n)||new Set(names).size!==names.length)){edMsg.className='msg err';edMsg.textContent='區域名稱不可空白或重複（限英數字）。';return false}
   const keep=S.layout;S.layout=draft;const ids=new Set(slotIds());S.layout=keep;
-  const lost=Object.entries(S.slots).filter(([id,s])=>s.qty>0&&!ids.has(id)).map(([id])=>short(id));
+  const lost=Object.entries(S.slots).filter(([id,s])=>s.qty>0&&!ids.has(edRen[id]||id)).map(([id])=>short(id));
   if(lost.length){edMsg.className='msg err';edMsg.textContent=`以下板位仍有庫存，請先出庫再刪除或停用：${lost.slice(0,8).join('、')}${lost.length>8?'…':''}`;return false}
-  return await write1('layout','DD3',layoutEnc(draft));
+  if(!await write1('layout','DD3',layoutEnc(draft)))return false;
+  // 重新編號的儲格：庫存搬到新編號
+  const mv=Object.entries(edRen).filter(([o])=>S.slots[o]&&S.slots[o].qty>0);
+  if(mv.length){
+    const snap=Object.fromEntries(mv.map(([o])=>[o,S.slots[o]])),targets=new Set(mv.map(([,n])=>n)),empty={item:'',qty:0,at:Date.now()};
+    let ok=true;
+    for(const id of Object.keys(edRen))if(!targets.has(id)&&!(S.slots[id]&&S.slots[id].qty>0&&!snap[id]))if(!await write('slots',id,empty))ok=false;
+    for(const [o,n] of mv)if(!await write('slots',n,Object.assign({},snap[o],{at:Date.now()})))ok=false;
+    if(!ok){edMsg.className='msg err';edMsg.textContent='部分庫存搬移到新編號失敗，請檢查儲位庫存。'}
+  }
+  edRen={};return true;
 }
 btnEdit.addEventListener('click',async()=>{
-  if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;sel.clear();edSel.clear();edMsg.textContent='';renderFloor();return}
+  if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;edRen={};sel.clear();edSel.clear();edMsg.textContent='';renderFloor();return}
   if(await saveLayout()){editMode=false;draft=null;renderFloor()}
 });
 plan.addEventListener('pointerdown',e=>{
@@ -1161,15 +1194,16 @@ plan.addEventListener('pointerdown',e=>{
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);edMarks.innerHTML='';previewDraft();renderEditor()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
 });
-edCellReset.addEventListener('click',()=>{if(!draft)return;const all=new Set(XL.cells.map(c=>'DD-'+c[0]));const lost=Object.entries(S.slots).filter(([id,s])=>s.qty>0&&!all.has(id));if(lost.length){edMsg.className='msg err';edMsg.textContent='有庫存的自訂儲格請先出庫';return}delete draft.cells;delete draft.labels;previewDraft()});
+edCellReset.addEventListener('click',()=>{if(!draft)return;const all=new Set(XL.cells.map(c=>'DD-'+c[0]));const lost=Object.entries(S.slots).filter(([id,s])=>s.qty>0&&!all.has(id));if(lost.length){edMsg.className='msg err';edMsg.textContent='有庫存的自訂儲格請先出庫';return}delete draft.cells;delete draft.labels;edRen={};previewDraft()});
 edClear.addEventListener('click',()=>{if(draft){draft.blocked=[];previewDraft()}});
-edCancel.addEventListener('click',()=>{editMode=false;draft=null;renderFloor()});
+edCancel.addEventListener('click',()=>{editMode=false;draft=null;edRen={};renderFloor()});
+edRenum.addEventListener('click',()=>{if(!draft||!draft.xl)return;const n=renumber();edMsg.className='msg ok';edMsg.textContent=n?`已重新編號 ${n} 格，確認無誤請按上方「編輯中（點此儲存）」`:'編號已是依位置排序，不需調整';previewDraft()});
 btn3d.addEventListener('click',()=>{return;mode3d=!mode3d;if(mode3d){ioMode=false;sel.clear()}try{localStorage.setItem('fb27-3d',mode3d?'1':'0')}catch(e){}renderFloor()});
 const edTool=()=>(editor.querySelector('input[name=edTool]:checked')||{}).value||'off';
 // 依目前工具顯示對應的操作說明
 const ED_HINT={
   off:['<b>禁用／恢復</b>：讓儲格暫時不能入庫（例如柱位、走道）','點一格 → 禁用或恢復該格（顯示斜線）','點下方代號（如 J1）→ 一次禁用／恢復整個代號','點地圖空白格子 → 直接新增一格（代號沿用相鄰儲格）','有庫存的儲格不能禁用'],
-  add:['<b>新增儲格</b>','（選填）在「新增代號」輸入代號，如 J1；留空則沿用相鄰儲格的代號','點地圖上的空白格子 → 新增一格，編號自動接續（如 J1-9）','新代號會自動在下方加上代號標籤；旁邊沒有儲格又沒填代號時會詢問'],
+  add:['<b>新增儲格</b>','（選填）在「新增代號」輸入代號，如 J1；留空則沿用相鄰儲格的代號','點地圖上的空白格子 → 新增一格；該代號會依位置由上而下、由左而右自動重新編號（庫存跟著儲格走）','新代號會自動在下方加上代號標籤；旁邊沒有儲格又沒填代號時會詢問'],
   move:['<b>框選移動</b>：一次搬動多格','在地圖空白處按住滑鼠拖出框，框到的儲格會反白（按住 Shift 可加選）','拖曳任一反白儲格 → 整批移動，放開即定位','整個代號的儲格都選到時，代號標籤會一起移動；壓到其他儲格或超出地圖則不移動；庫存跟著儲格走'],
   del:['<b>刪除儲格</b>','點儲格 → 直接刪除該格','有庫存的儲格不能刪除，請先出庫','代號的最後一格被刪除時，代號標籤也會一併移除'],
 };
@@ -1205,7 +1239,8 @@ plan.addEventListener('pointerdown',e=>{
       const bad=sc.some(c=>c[1]+dr<2||c[2]+dc<1||c[2]+dc>200||c[1]+dr>301||occ.has((c[1]+dr)+','+(c[2]+dc)));
       if(bad){edMsg.className='msg err';edMsg.textContent='目標位置超出地圖或與其他儲格／代號重疊，未移動。';previewDraft();return}
       sc.forEach(c=>{c[1]+=dr;c[2]+=dc});draft.labels.forEach(l=>{if(codes.includes(l[0])){l[1]+=dr;l[2]+=dc}});
-      edMsg.className='msg ok';edMsg.textContent=`已移動 ${sc.length} 格`;previewDraft()};
+      const rn=renumber([...new Set(sc.map(c=>c[0].replace(/-\d+$/,'')))]);
+      edMsg.className='msg ok';edMsg.textContent=`已移動 ${sc.length} 格${rn?'，並依位置重新編號':''}`;previewDraft()};
     addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
   // 拉框選取
   if(!e.shiftKey)edSel.clear();
@@ -1227,10 +1262,10 @@ plan.addEventListener('click',e=>{
     const tool=edTool();
     if(tool==='move')return;
     if(tool==='del'){const b=e.target.closest('.slot');if(!b)return;const id=b.dataset.s;
-      if(S.slots[id]&&S.slots[id].qty>0){edMsg.className='msg err';edMsg.textContent=`${short(id)} 有庫存，不能刪除。`;return}
+      if(slotAt(id)){edMsg.className='msg err';edMsg.textContent=`${short(id)} 有庫存，不能刪除。`;return}
       ensureCells();const cid=id.slice(3),code=cid.replace(/-\d+$/,'');draft.cells=draft.cells.filter(c=>c[0]!==cid);draft.blocked=draft.blocked.filter(x=>x!==id);
       if(!draft.cells.some(c=>c[0].startsWith(code+'-')))draft.labels=draft.labels.filter(l=>l[0]!==code);
-      edMsg.className='msg ok';edMsg.textContent=`已刪除 ${cid}`;previewDraft();return}
+      renumber([code]);edMsg.className='msg ok';edMsg.textContent=`已刪除 ${cid}，${code} 已依位置重新編號`;previewDraft();return}
     // 點地圖空白格子即直接新增儲格（不需先切換工具）；代號取輸入欄，未填則沿用相鄰儲格的代號
     if(!e.target.closest('.slot,.xl-l,[data-code]')){
       const p=gridPos(e);if(!p||p.r<1||p.c<1||p.c>200||p.r>300)return;
@@ -1242,12 +1277,13 @@ plan.addEventListener('click',e=>{
       const ns=draft.cells.filter(c=>c[0].startsWith(code+'-')).map(c=>+c[0].split('-').pop());const n=(ns.length?Math.max(...ns):0)+1;
       draft.cells.push([code+'-'+n,er,p.c]);
       if(!draft.labels.some(l=>l[0]===code))draft.labels.push([code,er+1,p.c,1]);
-      edMsg.className='msg ok';edMsg.textContent=`已新增 ${code}-${n}`;previewDraft();return}
+      renumber([code]);const nid=draft.cells.find(c=>c[1]===er&&c[2]===p.c)[0];
+      edMsg.className='msg ok';edMsg.textContent=`已新增 ${nid}（${code} 依位置由上而下、由左而右重新編號）`;previewDraft();return}
   }
   const lb=e.target.closest('[data-code]');
   if(lb&&editMode){
     const ids=xlCells(draft).filter(c=>c[0].startsWith(lb.dataset.code+'-')).map(c=>'DD-'+c[0]);
-    const busy=ids.filter(id=>S.slots[id]&&S.slots[id].qty>0);
+    const busy=ids.filter(id=>slotAt(id));
     const allOff=ids.every(id=>draft.blocked.includes(id));
     if(allOff)draft.blocked=draft.blocked.filter(id=>!ids.includes(id));
     else ids.forEach(id=>{if(!busy.includes(id)&&!draft.blocked.includes(id))draft.blocked.push(id)});
@@ -1256,7 +1292,7 @@ plan.addEventListener('click',e=>{
   const b=e.target.closest('.slot');if(!b)return;const id=b.dataset.s;
   if(editMode&&e.target.closest('.xm'))return;
   if(editMode){
-    if(S.slots[id]&&S.slots[id].qty>0){edMsg.className='msg err';edMsg.textContent=`${short(id)} 有庫存，不能停用。`;return}
+    if(slotAt(id)){edMsg.className='msg err';edMsg.textContent=`${short(id)} 有庫存，不能停用。`;return}
     const i=draft.blocked.indexOf(id);i>=0?draft.blocked.splice(i,1):draft.blocked.push(id);previewDraft();return}
   if(layout().blocked.includes(id))return;
   if(!ioMode){showSlot(id);return}
