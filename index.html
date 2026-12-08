@@ -189,7 +189,9 @@ input.dt{padding:2px 4px;font-family:var(--mono);font-size:12px}
 }
 
 .floor{overflow:auto}
-.selbar{position:sticky;bottom:env(safe-area-inset-bottom,0px);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:6px}
+.selbar{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;width:min(640px,calc(100vw - 32px));display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:var(--panel);border:2px solid var(--accent);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.selbar[hidden]{display:none}
+.selbar b{font-family:var(--mono);font-size:20px;color:var(--accent);margin:0 2px}
 .selbar span{flex:1 1 200px;font-size:13px;min-width:0}
 .two2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
 @media (max-width:900px){.two2{grid-template-columns:1fr}}
@@ -275,6 +277,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
   <button role="tab" data-v="floor" id="t-floor">廠域儲位</button>
   <button role="tab" data-v="progress" id="t-progress">加工展開進度</button>
   <button role="tab" data-v="cost" id="t-cost">庫存統計</button>
+  <button role="tab" data-v="work" id="t-work">作業紀錄</button>
 </nav>
 <button type="button" class="b admin-only" id="adSet">檢視權限</button>
 <button type="button" class="b icon" id="adBtn" title="管理者登入" aria-label="管理者登入">+</button>
@@ -401,10 +404,11 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
         <label class="datepick"><input type="radio" name="edTool" value="add"> 新增儲格</label>
         <label class="datepick">代號<input id="edCode" size="5" placeholder="如 J1" style="width:70px"></label>
         <label class="datepick"><input type="radio" name="edTool" value="del"> 刪除儲格</label>
+        <label class="datepick"><input type="radio" name="edTool" value="move"> 框選移動</label>
         <button type="button" class="b" id="edClear">全部恢復</button>
         <button type="button" class="b" id="edCellReset">儲格恢復檔案預設</button>
       </div>
-      <p class="note xlonly">新增儲格：選「新增儲格」並輸入代號，點地圖上空白處即新增一格（新代號會自動在下方加上代號標籤）。刪除儲格：點儲格即刪除（有庫存不可刪）。標的物：直接拖曳移動，拖右下角小方塊調整大小。</p>
+      <p class="note xlonly">新增儲格：點地圖上空白格子即直接新增一格（任何工具下皆可；代號未填時沿用相鄰儲格代號，沒有相鄰儲格會詢問；新代號會自動在下方加上代號標籤）。刪除儲格：點儲格即刪除（有庫存不可刪）。框選移動：在空白處拖曳拉框選取多格（Shift 加選），再拖曳任一已選儲格整批移動；整個代號的儲格都被選到時代號標籤一起移動。標的物：直接拖曳移動，拖右下角小方塊調整大小。</p>
       <div class="tbl zonesonly" style="max-height:none"><table><thead><tr><th>區域</th><th>排數</th><th>每排板位</th><th></th></tr></thead><tbody id="edZones"></tbody></table></div>
       <div class="tools zonesonly"><button type="button" class="b" id="edAdd">新增區域</button><button type="button" class="b" id="edReset">恢復預設</button></div>
       <label class="lab zonesonly">碼頭（以「、」分隔）<input id="edDocks"></label>
@@ -485,6 +489,25 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
   </div>
 </section>
 
+<!-- 作業紀錄 -->
+<section id="v-work" class="stack" hidden>
+  <div class="kpis" id="wkKpi"></div>
+  <div class="panel">
+    <h2>作業紀錄<span>每天作業品項、人數與工時；計時器可暫停／繼續，工時＝計時 × 人數</span></h2>
+    <div class="tools">
+      <label class="datepick">日期<input type="date" id="wkDate"></label>
+      <span class="admin-only masep" aria-hidden="true"></span>
+      <input id="wkItem" class="admin-only" type="search" placeholder="作業品項（可輸入或選擇）" list="itemList" style="min-width:240px">
+      <label class="datepick admin-only">人數<input type="number" id="wkPpl" min="1" step="1" value="1" inputmode="numeric" class="price"></label>
+      <button type="button" class="b p admin-only" id="wkStart">開始計時</button>
+      <button type="button" class="b" id="wkExport">匯出 Excel（CSV）</button>
+      <span class="msg" id="wkMsg"></span>
+    </div>
+    <div class="tbl"><table><thead><tr><th>品項</th><th class="n">人數</th><th>開始</th><th>結束</th><th class="n">計時</th><th class="n">工時（人時）</th><th>狀態</th><th></th></tr></thead><tbody id="wkBody"></tbody></table></div>
+    <p class="note">人數可在計時中直接修改，工時依目前人數計算。紀錄存在共用資料庫，所有人同步看到；按「停止」後結束該筆計時。</p>
+  </div>
+</section>
+
 <!-- 加工進度 -->
 <section id="v-progress" class="stack" hidden>
   <div class="kpis" id="pgKpi"></div>
@@ -533,8 +556,10 @@ let db=null,user=null,canWrite=false,dbWritable=true;
 // 畫面層的密碼保護：密碼以 SHA-256 雜湊存在 layout/admin，登入狀態只存在本分頁（關閉分頁即登出）。
 // 資料庫規則仍允許寫入，這只防止一般使用者誤改，不能防止懂技術的人直接改資料庫。
 let isAdmin=false;try{isAdmin=sessionStorage.getItem('fb27-admin')==='1'}catch(e){}
-const TABS={inbound:'商品進貨排程',schedule:'加工排程',floor:'廠域儲位',progress:'加工展開進度',cost:'庫存統計'};
-const DEF_VIS={inbound:true,schedule:true,floor:true,progress:true,cost:false};
+// 本機測試環境（localhost）一律保持管理者登入，正式站不受影響
+if(['localhost','127.0.0.1'].includes(location.hostname))isAdmin=true;
+const TABS={inbound:'商品進貨排程',schedule:'加工排程',floor:'廠域儲位',progress:'加工展開進度',cost:'庫存統計',work:'作業紀錄'};
+const DEF_VIS={inbound:true,schedule:true,floor:true,progress:true,cost:false,work:true};
 const adminCfg=()=>S.admin||{};
 const visible=v=>isAdmin||Object.assign({},DEF_VIS,adminCfg().visible||{})[v]!==false;
 async function sha(s){
@@ -1013,7 +1038,7 @@ function renderFloor0(){
     xlCells(L).forEach(([cid,r,c])=>{
       const id='DD-'+cid,off=L.blocked.includes(id),s=S.slots[id],it=!off&&s&&s.qty>0?ITEMS[s.item]:null,hl=q&&it&&it.name.includes(q);
       const lv=mode3d&&it?Math.max(2,Math.round(s.qty/maxQ*10)):0,sh=lv?`box-shadow:${Array.from({length:lv},(_,k)=>`-${k+1}px ${((k+1)/OBQ).toFixed(1)}px 0 var(--${it.kind===2?'ok':'accent'})`).join(',')};transform:translate(${lv}px,-${(lv/OBQ).toFixed(1)}px);z-index:${r}`:'';
-      h+=`<button type="button" class="slot xc ${off?'off':''} ${it?'f'+it.kind:''} ${hl?'hl':''} ${sel.has(id)?'sel':''}" style="grid-area:${r-r0+1}/${c-c0+1};${sh}" data-s="${id}" aria-pressed="${sel.has(id)}" aria-label="${cid}" title="${cid}（列${r-1} 欄${c}）${off?'｜停用':it?'｜'+esc(it.name)+'｜'+s.qty+' 件':'｜空'}"></button>`;
+      h+=`<button type="button" class="slot xc ${off?'off':''} ${it?'f'+it.kind:''} ${hl?'hl':''} ${sel.has(id)||(editMode&&edSel.has(cid))?'sel':''}" style="grid-area:${r-r0+1}/${c-c0+1};${sh}" data-s="${id}" aria-pressed="${sel.has(id)}" aria-label="${cid}" title="${cid}（列${r-1} 欄${c}）${off?'｜停用':it?'｜'+esc(it.name)+'｜'+s.qty+' 件':'｜空'}"></button>`;
     });
     h+='</div>';
   }else{
@@ -1044,7 +1069,7 @@ function renderFloor0(){
 function renderSelbar(){
   [...sel].forEach(id=>{if(!slotIds().includes(id))sel.delete(id)});
   selbar.hidden=!ioMode||!sel.size||editMode;
-  selTxt.textContent=`已選 ${sel.size} 格：${[...sel].sort().map(short).slice(0,6).join('、')}${sel.size>6?'…':''}`;
+  selTxt.innerHTML=`已框選<b>${sel.size}</b>格：${esc([...sel].sort().map(short).slice(0,6).join('、'))}${sel.size>6?'…':''}`;
   openIn.disabled=openOut.disabled=!canWrite;
 }
 // 儲位配置編輯
@@ -1091,7 +1116,7 @@ async function saveLayout(){
   return await write1('layout','DD3',draft);
 }
 btnEdit.addEventListener('click',async()=>{
-  if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;sel.clear();edMsg.textContent='';renderFloor();return}
+  if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;sel.clear();edSel.clear();edMsg.textContent='';renderFloor();return}
   if(await saveLayout()){editMode=false;draft=null;renderFloor()}
 });
 plan.addEventListener('pointerdown',e=>{
@@ -1119,21 +1144,63 @@ function gridPos(e){
   return {r:Math.floor((e.clientY-b.top)/rh)+ +m.dataset.r0,c:Math.floor((e.clientX-b.left)/cw)+ +m.dataset.c0};
 }
 function ensureCells(){if(!draft.cells)draft.cells=JSON.parse(JSON.stringify(XL.cells));if(!draft.labels)draft.labels=JSON.parse(JSON.stringify(XL.labels))}
+// 框選移動：在空白處拖曳拉框選取多格，再拖曳任一已選儲格整批移動（代號標籤的儲格全被選到時一起移動）
+const edSel=new Set();let edSkipClick=false;
+plan.addEventListener('pointerdown',e=>{
+  if(!editMode||!draft||!draft.xl||edTool()!=='move'||e.button!==0||e.target.closest('.xm'))return;
+  const map=plan.querySelector('.xlmap');if(!map)return;e.preventDefault();ensureCells();
+  const p0=gridPos(e),cell=e.target.closest('.slot'),cid=cell&&cell.dataset.s.slice(3);
+  if(cell&&!edSel.has(cid)){if(!e.shiftKey)edSel.clear();edSel.add(cid)}
+  const x0=e.clientX,y0=e.clientY;let moved=false;
+  if(cell){
+    // 整批拖曳
+    const cw=(map.getBoundingClientRect().width+1)/+map.dataset.nc,rh=21;let dr=0,dc=0;
+    const els=[...map.querySelectorAll('.slot')].filter(b=>edSel.has(b.dataset.s.slice(3)));
+    els.forEach(b=>b.classList.add('sel'));
+    const mv=ev=>{dr=Math.round((ev.clientY-y0)/rh);dc=Math.round((ev.clientX-x0)/cw);if(dr||dc)moved=true;
+      els.forEach(b=>b.style.transform=`translate(${dc*cw}px,${dr*rh}px)`)};
+    const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);edSkipClick=true;setTimeout(()=>edSkipClick=false,0);
+      if(!moved){previewDraft();return}
+      const sc=draft.cells.filter(c=>edSel.has(c[0])),occ=new Set(draft.cells.filter(c=>!edSel.has(c[0])).map(c=>c[1]+','+c[2]));
+      const codes=[...new Set(sc.map(c=>c[0].replace(/-\d+$/,'')))].filter(k=>draft.cells.filter(c=>c[0].startsWith(k+'-')).every(c=>edSel.has(c[0])));
+      draft.labels.filter(l=>!codes.includes(l[0])).forEach(l=>{for(let i=0;i<l[3];i++)occ.add(l[1]+','+(l[2]+i))});
+      const bad=sc.some(c=>c[1]+dr<2||c[2]+dc<1||c[2]+dc>200||c[1]+dr>301||occ.has((c[1]+dr)+','+(c[2]+dc)));
+      if(bad){edMsg.className='msg err';edMsg.textContent='目標位置超出地圖或與其他儲格／代號重疊，未移動。';previewDraft();return}
+      sc.forEach(c=>{c[1]+=dr;c[2]+=dc});draft.labels.forEach(l=>{if(codes.includes(l[0])){l[1]+=dr;l[2]+=dc}});
+      edMsg.className='msg ok';edMsg.textContent=`已移動 ${sc.length} 格`;previewDraft()};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);return}
+  // 拉框選取
+  if(!e.shiftKey)edSel.clear();
+  map.style.position='relative';const box=document.createElement('div');
+  box.style.cssText='position:absolute;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);pointer-events:none;z-index:9';map.appendChild(box);
+  const mb=map.getBoundingClientRect();let p1=p0;
+  const mv=ev=>{moved=true;p1=gridPos(ev);const x=Math.min(x0,ev.clientX)-mb.left,y=Math.min(y0,ev.clientY)-mb.top;
+    box.style.left=x+'px';box.style.top=y+'px';box.style.width=Math.abs(ev.clientX-x0)+'px';box.style.height=Math.abs(ev.clientY-y0)+'px'};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);box.remove();edSkipClick=true;setTimeout(()=>edSkipClick=false,0);
+    const ra=Math.min(p0.r,p1.r)+1,rb=Math.max(p0.r,p1.r)+1,ca=Math.min(p0.c,p1.c),cb=Math.max(p0.c,p1.c);
+    if(moved)draft.cells.forEach(c=>{if(c[1]>=ra&&c[1]<=rb&&c[2]>=ca&&c[2]<=cb)edSel.add(c[0])});
+    edMsg.className='msg ok';edMsg.textContent=edSel.size?`已選取 ${edSel.size} 格，拖曳任一已選儲格即可整批移動（Shift 可加選）`:'';previewDraft()};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);
+});
 plan.addEventListener('click',e=>{
   if(mode3d)return;
+  if(edSkipClick){edSkipClick=false;return}
   if(editMode&&draft&&draft.xl&&!e.target.closest('.xm')){
     const tool=edTool();
+    if(tool==='move')return;
     if(tool==='del'){const b=e.target.closest('.slot');if(!b)return;const id=b.dataset.s;
       if(S.slots[id]&&S.slots[id].qty>0){edMsg.className='msg err';edMsg.textContent=`${short(id)} 有庫存，不能刪除。`;return}
       ensureCells();const cid=id.slice(3),code=cid.replace(/-\d+$/,'');draft.cells=draft.cells.filter(c=>c[0]!==cid);draft.blocked=draft.blocked.filter(x=>x!==id);
       if(!draft.cells.some(c=>c[0].startsWith(code+'-')))draft.labels=draft.labels.filter(l=>l[0]!==code);
       edMsg.className='msg ok';edMsg.textContent=`已刪除 ${cid}`;previewDraft();return}
-    if(tool==='add'){
-      if(e.target.closest('.slot,.xl-l'))return;
-      const code=edCode.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code){edMsg.className='msg err';edMsg.textContent='請先輸入代號（如 J1）';edCode.focus();return}
+    // 點地圖空白格子即直接新增儲格（不需先切換工具）；代號取輸入欄，未填則沿用相鄰儲格的代號
+    if(!e.target.closest('.slot,.xl-l,[data-code]')){
       const p=gridPos(e);if(!p||p.r<1||p.c<1||p.c>200||p.r>300)return;
       ensureCells();const er=p.r+1;
       if(draft.cells.some(c=>c[1]===er&&c[2]===p.c)||draft.labels.some(l=>l[1]===er&&p.c>=l[2]&&p.c<l[2]+l[3]))return;
+      let code=edCode.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+      if(!code){const nb=draft.cells.find(c=>Math.abs(c[1]-er)+Math.abs(c[2]-p.c)===1);if(nb)code=nb[0].replace(/-\d+$/,'')}
+      if(!code){code=(prompt('新增儲格的代號（如 J1）：')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(!code)return;edCode.value=code}
       const ns=draft.cells.filter(c=>c[0].startsWith(code+'-')).map(c=>+c[0].split('-').pop());const n=(ns.length?Math.max(...ns):0)+1;
       draft.cells.push([code+'-'+n,er,p.c]);
       if(!draft.labels.some(l=>l[0]===code))draft.labels.push([code,er+1,p.c,1]);
@@ -1371,6 +1438,48 @@ pgBody.addEventListener('change',async e=>{
   await snapProc();
 });
 
+// ---------- 作業紀錄 ----------
+// 存在 fb27_layout/worklog：{list:[{id,day,item,ppl,acc(已累計毫秒),run(計時中起點毫秒或null),start,end,done}]}
+const wkList=()=>(S.worklog&&S.worklog.list)||[];
+const wkMs=r=>r.acc+(r.run?Date.now()-r.run:0);
+const hms=ms=>{const s=Math.floor(ms/1000);return`${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+const hm=t=>t?new Date(t).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+async function saveWork(list){
+  S.worklog={list};renderWork();if(!db)return true;
+  try{await db.doc('layout/worklog').set({list,at:Date.now()});return true}catch(e){banner('作業紀錄儲存失敗（'+(e&&e.code||'unknown')+'）。');return false}
+}
+function wkEdit(id,fn){const list=JSON.parse(JSON.stringify(wkList())),r=list.find(x=>x.id===id);if(!r)return;fn(r,list);saveWork(list.filter(x=>!x.del))}
+function renderWork(){
+  if(!wkDate.value)wkDate.value=dayKey();
+  const d=wkDate.value,rows=wkList().filter(r=>r.day===d).sort((a,b)=>a.start-b.start);
+  const tot=rows.reduce((a,r)=>a+wkMs(r)*r.ppl,0)/3600000,run=rows.filter(r=>r.run).length;
+  wkKpi.innerHTML=[['作業筆數',rows.length,`${new Set(rows.map(r=>r.item)).size} 個品項`],['計時中',run,'筆'],['總人數',num(rows.reduce((a,r)=>a+r.ppl,0)),'各筆人數加總'],['總工時',tot.toFixed(2),'人時']]
+    .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+  wkBody.innerHTML=rows.map(r=>{const ms=wkMs(r),st=r.done?'已完成':r.run?'計時中':'暫停';
+    const ctl=canWrite?(r.done?'':`<button type="button" class="b" data-wk="${r.run?'pause':'go'}" data-id="${r.id}">${r.run?'暫停':'繼續'}</button><button type="button" class="b p" data-wk="stop" data-id="${r.id}">停止</button>`)+`<button type="button" class="b" data-wk="del" data-id="${r.id}">刪除</button>`:'';
+    return`<tr><td>${esc(r.item)}</td><td class="n">${canWrite?`<input type="number" min="1" step="1" class="price" data-wkp="${r.id}" value="${r.ppl}" style="width:60px">`:r.ppl}</td><td>${hm(r.start)}</td><td>${hm(r.end)}</td><td class="n" ${r.run?`data-tick="${r.id}"`:''} style="font-family:var(--mono)">${hms(ms)}</td><td class="n" ${r.run?`data-tickh="${r.id}"`:''}>${(ms*r.ppl/3600000).toFixed(2)}</td><td>${st}</td><td style="white-space:nowrap">${ctl}</td></tr>`}).join('')||'<tr><td colspan="8">這天還沒有作業紀錄。</td></tr>';
+}
+setInterval(()=>{if(view!=='work')return;const m=Object.fromEntries(wkList().map(r=>[r.id,r]));
+  wkBody.querySelectorAll('[data-tick]').forEach(td=>{const r=m[td.dataset.tick];if(r)td.textContent=hms(wkMs(r))});
+  wkBody.querySelectorAll('[data-tickh]').forEach(td=>{const r=m[td.dataset.tickh];if(r)td.textContent=(wkMs(r)*r.ppl/3600000).toFixed(2)})},1000);
+wkDate.addEventListener('change',renderWork);
+wkStart.addEventListener('click',()=>{
+  if(!canWrite)return;const item=wkItem.value.trim().slice(0,80),ppl=Math.max(1,Math.floor(+wkPpl.value||0));
+  if(!item){wkMsg.className='msg err';wkMsg.textContent='請輸入作業品項';wkItem.focus();return}
+  const now=Date.now(),day=dayKey();wkDate.value=day;wkMsg.textContent='';
+  saveWork([...wkList(),{id:now.toString(36)+Math.random().toString(36).slice(2,6),day,item,ppl,acc:0,run:now,start:now,end:null,done:false}]);wkItem.value='';
+});
+wkBody.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b||!canWrite)return;const a=b.dataset.wk,now=Date.now();
+  if(a==='del'&&!confirm('確定刪除這筆作業紀錄？'))return;
+  wkEdit(b.dataset.id,r=>{if(a==='pause'&&r.run){r.acc+=now-r.run;r.run=null}else if(a==='go'&&!r.run){r.run=now}else if(a==='stop'){if(r.run)r.acc+=now-r.run;r.run=null;r.done=true;r.end=now}else if(a==='del')r.del=true})});
+wkBody.addEventListener('change',e=>{const i=e.target.closest('[data-wkp]');if(!i||!canWrite)return;const v=Math.max(1,Math.floor(+i.value||0));wkEdit(i.dataset.wkp,r=>{r.ppl=v})});
+wkExport.addEventListener('click',()=>{
+  const d=wkDate.value,rows=wkList().filter(r=>r.day===d).sort((a,b)=>a.start-b.start);
+  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
+  const csv='﻿'+[['日期','品項','人數','開始','結束','計時','工時(人時)','狀態'],...rows.map(r=>[r.day,r.item,r.ppl,hm(r.start),hm(r.end),hms(wkMs(r)),(wkMs(r)*r.ppl/3600000).toFixed(2),r.done?'已完成':r.run?'計時中':'暫停'])].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`作業紀錄_${d}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+
 // ---------- 寫入 ----------
 async function write(col,id,data){
   S[col][id]=data;if(col==='inb')rebuildINB();emit();
@@ -1435,9 +1544,9 @@ visForm.addEventListener('submit',async e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){adModal.hidden=true;visModal.hidden=true}});
 // ---------- 分頁 ----------
-const VIEWS=['inbound','schedule','floor','progress','cost'];
+const VIEWS=['inbound','schedule','floor','progress','cost','work'];
 let view=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'inbound';
-const R={inbound:renderInbound,schedule:renderSchedule,floor:renderFloor,progress:renderProgress,cost:renderCost};
+const R={inbound:renderInbound,schedule:renderSchedule,floor:renderFloor,progress:renderProgress,cost:renderCost,work:renderWork};
 function applyVis(){
   VIEWS.forEach(x=>{document.getElementById('t-'+x).hidden=!visible(x)});
   if(!visible(view)){const v=VIEWS.find(visible);if(v){show(v);return true}
@@ -1484,6 +1593,7 @@ async function connectFirestore(){
   db.doc('layout/bom').onSnapshot(d=>{S.bom=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/days').onSnapshot(d=>{S.days=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/stockadd').onSnapshot(d=>{S.stockadd=d.exists?d.data():null;emit()},()=>{});
+  db.doc('layout/worklog').onSnapshot(d=>{S.worklog=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/proclog').onSnapshot(d=>{S.proclog=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/DD3').onSnapshot(d=>{if(d.exists&&!editMode){S.layout=d.data();emit()}},()=>{});
   sub('sched',s=>{S.sched={};s.docs.forEach(d=>S.sched[d.id]=d.data())});
