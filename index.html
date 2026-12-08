@@ -147,9 +147,71 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .seg2 button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .msg{font-size:12.5px;min-height:1.4em}
 .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}.msg.warn{display:block;margin:8px 0;padding:8px 12px;border-radius:4px;background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309;font-weight:700}
-.log{max-height:260px;overflow:auto;font-size:12px;display:flex;flex-direction:column}
-.log div{padding:5px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
-.log .t{font-family:var(--mono);color:var(--mute)}
+/* 庫存統計 */
+.co-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:0 0 12px}
+.co-bar .co-h{margin:0}
+.co-bar #coExport{margin-left:auto}
+.co-range{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.co-lab{font-size:12.5px;color:var(--mute);font-weight:700}.co-dash{color:var(--mute)}
+.co-acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.co-card{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--sunk);display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.co-ct{display:flex;flex-direction:column;line-height:1.25}
+.co-ct b{font-size:13px}.co-ct span{font-size:11px;color:var(--mute)}
+.co-card .msg:empty{display:none}
+.co-card .price{width:76px}
+.co-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.co-chart{margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.co-chart svg{display:block;width:100%;height:170px}
+.co-chart .lg2{display:flex;gap:14px;font-size:12px;color:var(--mute);margin-bottom:4px}
+.co-chart .lg2 i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.cotbl{max-height:460px}
+.cotbl table{min-width:640px;border-collapse:separate;border-spacing:0}
+.cotbl thead th{position:sticky;top:0;z-index:1;background:var(--panel)}
+.cotbl tfoot{display:none}
+.co-tot{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding:9px 12px;background:var(--accent-soft);border-top:2px solid var(--accent);border-radius:0 0 6px 6px;font-size:13px}
+.co-tot b{font-family:var(--mono);font-size:14px;margin-left:6px}
+.co-tot .ttl{font-weight:700}
+.cotbl thead th{z-index:2}
+.cotbl tr.today td{background:color-mix(in srgb,var(--accent) 8%,transparent);font-weight:700}
+.cotbl tr.we td:first-child{color:var(--mute)}
+.cotbl .pb{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;width:100%}
+.cotbl .pb i{display:inline-block;height:6px;border-radius:3px;background:var(--accent);opacity:.55;min-width:2px}
+.cotbl .up{color:var(--accent)}.cotbl .dn{color:var(--ok)}.cotbl .zero{color:var(--mute)}
+/* 庫存彙總／最近異動 */
+.sumpanel{display:flex;flex-direction:column;min-height:0}
+.sumhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sumhead h2{margin:0}.sumhead h2 span{margin-left:8px}
+.sumtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sumtools input[type=search]{width:180px}
+.seg.sm span{padding:4px 10px;font-size:12px}
+.invtbl{max-height:420px}
+.invtbl thead th{position:sticky;top:0;z-index:1;background:var(--panel)}
+.invtbl tbody tr{cursor:pointer}
+.invtbl tbody tr:hover td{background:var(--sunk)}
+.invtbl tbody tr.on td{background:var(--accent-soft)}
+.invtbl td{vertical-align:top;white-space:normal}
+.invtbl td:nth-child(2){min-width:180px;line-height:1.45}
+.invtbl td:nth-child(5){min-width:150px}
+.invtbl td.n,.invtbl th.n{white-space:nowrap}
+.chip{white-space:nowrap}
+.inum{display:inline-block;min-width:34px;text-align:center;font-family:var(--mono);font-weight:700;font-size:12px;border-radius:4px;padding:2px 6px;border:1px solid}
+.inum.k1{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.inum.k2{color:var(--ok);background:var(--ok-soft);border-color:var(--ok)}
+.locs{display:flex;flex-wrap:wrap;gap:3px}
+.locs .chip{font-size:11px;padding:0 5px}
+.locs .more{font-size:11px;color:var(--mute);align-self:center}
+.log{max-height:420px;overflow:auto;display:flex;flex-direction:column}
+.lg{display:grid;grid-template-columns:52px 1fr auto;gap:2px 10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);font-size:12.5px}
+.lg:first-child{border-top:0}
+.lg .tm{font-family:var(--mono);line-height:1.2;color:var(--mute);font-size:11px}
+.lg .tm b{display:block;color:var(--ink);font-size:13px}
+.lg .what{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lg .what .l1{display:flex;gap:6px;align-items:center;min-width:0}
+.lg .what .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .what .sub{color:var(--mute);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .q{font-family:var(--mono);font-weight:700;font-size:13px;white-space:nowrap}
+.lg .q.in{color:var(--ok)}.lg .q.out{color:var(--warn,#b45309)}
+.lgday{position:sticky;top:0;background:var(--panel);font-size:11.5px;font-weight:700;color:var(--mute);padding:6px 2px 4px;border-bottom:1px solid var(--line);z-index:1}
 .note{font-size:12px;color:var(--mute)}
 .banner{padding:8px 12px;border-radius:4px;background:var(--warn-soft);color:var(--warn);font-size:13px}
 .prog{display:flex;align-items:center;gap:6px;min-width:120px}
@@ -252,7 +314,7 @@ h2.one span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:
 .slinfo dt{color:var(--mute);font-size:12.5px}
 .slinfo dd{margin:0;font-weight:500}
 .sllog{font-size:12.5px;display:grid;gap:4px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-.plan.io .slot:not(.off){cursor:copy}
+.plan.io .slot:not(.off){cursor:copy;touch-action:none;user-select:none}
 .datepick{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);white-space:nowrap}
 input.price{width:90px;text-align:right;font-family:var(--mono)}
 body.viewer .admin-only{display:none!important}
@@ -459,11 +521,32 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
     </div>
   </div>
   <div class="two2">
-    <div class="panel">
-      <h2>庫存彙總</h2>
-      <div class="tbl" style="max-height:340px"><table><thead><tr><th class="n">序</th><th>商品</th><th class="n">庫存件數</th><th class="n">板位數</th><th>儲位</th></tr></thead><tbody id="invBody"></tbody></table></div>
+    <div class="panel sumpanel">
+      <div class="sumhead">
+        <h2 class="one">庫存彙總<span id="invSum"></span></h2>
+        <div class="sumtools">
+          <input id="invQ" type="search" placeholder="篩選商品／儲位…" aria-label="篩選庫存彙總">
+          <div class="seg sm" role="radiogroup" aria-label="商品類型">
+            <label><input type="radio" name="invK" value="" checked><span>全部</span></label>
+            <label><input type="radio" name="invK" value="1"><span>進貨</span></label>
+            <label><input type="radio" name="invK" value="2"><span>成品</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="tbl invtbl"><table><thead><tr><th>編號</th><th>商品</th><th class="n">件數</th><th class="n">板數</th><th>儲位</th></tr></thead><tbody id="invBody"></tbody></table></div>
+      <p class="note">編號＝地圖儲格上顯示的數字；點一列可在地圖上標示該商品位置。</p>
     </div>
-    <div class="panel"><h2>最近異動</h2><div class="log" id="log"></div></div>
+    <div class="panel sumpanel">
+      <div class="sumhead">
+        <h2 class="one">最近異動<span id="logSum"></span></h2>
+        <div class="seg sm" role="radiogroup" aria-label="異動類型">
+          <label><input type="radio" name="logK" value="" checked><span>全部</span></label>
+          <label><input type="radio" name="logK" value="in"><span>入庫</span></label>
+          <label><input type="radio" name="logK" value="out"><span>出庫</span></label>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+    </div>
   </div>
   <datalist id="itemList"></datalist>
 </section>
@@ -495,25 +578,38 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
 <section id="v-cost" class="stack" hidden>
   <div class="kpis" id="coKpi"></div>
   <div class="panel">
-    <div class="phead">
-      <h2 class="one">庫存統計<span>每日庫存板數與加工完成組數</span></h2>
+    <div class="co-bar">
+      <h2 class="one co-h">庫存統計<span>每日庫存板數與加工完成組數</span></h2>
+      <div class="co-range">
+        <span class="co-lab">期間</span>
+        <input type="date" id="coFrom" aria-label="起"><span class="co-dash">～</span><input type="date" id="coTo" aria-label="迄">
+        <div class="seg sm" id="coQuick" aria-label="快速期間">
+          <label><input type="radio" name="coQ" value="7"><span>近 7 天</span></label>
+          <label><input type="radio" name="coQ" value="14"><span>近 14 天</span></label>
+          <label><input type="radio" name="coQ" value="30"><span>近 30 天</span></label>
+          <label><input type="radio" name="coQ" value="all"><span>全部</span></label>
+        </div>
+      </div>
+      <button type="button" class="b" id="coExport">⇩ 匯出 Excel（CSV）</button>
     </div>
-    <div class="tools">
-      <label class="datepick">起<input type="date" id="coFrom"></label>
-      <label class="datepick">迄<input type="date" id="coTo"></label>
-      <button type="button" class="b" id="coExport">匯出 Excel（CSV）</button>
-      <span class="admin-only masep" aria-hidden="true"></span>
-      <label class="datepick admin-only">結算日期<input type="date" id="stDate"></label>
-      <button type="button" class="b p admin-only" id="stGo">結算</button>
-      <span class="msg admin-only" id="stMsg"></span>
-      <span class="admin-only masep" aria-hidden="true"></span>
-      <label class="datepick admin-only">手動新增：日期<input type="date" id="maDate"></label>
-      <label class="datepick admin-only">板數<input type="number" id="maPal" min="0" step="1" inputmode="numeric" class="price"></label>
-      <label class="datepick admin-only">加工組數<input type="number" id="maSet" min="0" step="1" inputmode="numeric" class="price"></label>
-      <button type="button" class="b p admin-only" id="maAdd">新增</button>
-      <span class="msg admin-only" id="maMsg"></span>
+    <div class="co-acts admin-only">
+      <div class="co-card">
+        <div class="co-ct"><b>每日結算</b><span>以目前儲位庫存記錄當天板數</span></div>
+        <div class="co-row"><input type="date" id="stDate" aria-label="結算日期"><button type="button" class="b p" id="stGo">結算</button></div>
+        <span class="msg" id="stMsg"></span>
+      </div>
+      <div class="co-card">
+        <div class="co-ct"><b>手動補登</b><span>補登漏記的板數或加工組數</span></div>
+        <div class="co-row"><input type="date" id="maDate" aria-label="補登日期">
+          <label class="datepick">板數<input type="number" id="maPal" min="0" step="1" inputmode="numeric" class="price" placeholder="0"></label>
+          <label class="datepick">加工組數<input type="number" id="maSet" min="0" step="1" inputmode="numeric" class="price" placeholder="0"></label>
+          <button type="button" class="b p" id="maAdd">新增</button></div>
+        <span class="msg" id="maMsg"></span>
+      </div>
     </div>
-    <div class="tbl"><table><thead><tr><th>日期</th><th class="n">庫存板數</th><th class="n">當日加工組數</th><th class="n">累計加工組數</th><th class="n">手動新增</th></tr></thead><tbody id="coBody"></tbody></table></div>
+    <div class="tbl cotbl"><table><thead><tr><th>日期</th><th class="n">庫存板數</th><th class="n">較前日</th><th class="n">當日加工組數</th><th class="n">累計加工組數</th><th class="n">手動補登</th></tr></thead><tbody id="coBody"></tbody><tfoot id="coFoot"></tfoot></table></div>
+    <div class="co-tot" id="coTot"></div>
+    <div class="co-chart" id="coChart" aria-label="每日庫存板數與加工組數趨勢"></div>
     <p class="note">庫存板數＝按「結算」當下使用中的儲位格數（一格一板），未結算的日子沿用前一次結算；加工組數＝當天累計完成數減前一天。紀錄從開始使用本功能後才有。</p>
   </div>
 </section>
@@ -1092,8 +1188,7 @@ function renderFloor0(){
   plan.parentElement.style.height=mode3d?Math.ceil(plan.offsetHeight*OBQ+70)+'px':'';plan.classList.toggle('editing',editMode);
   if(editMode&&!noEd)renderEditor();
   const agg={};Object.entries(S.slots).forEach(([id,s])=>{if(!(s.qty>0))return;(agg[s.item]=agg[s.item]||{q:0,ids:[]});agg[s.item].q+=s.qty;agg[s.item].ids.push(short(id))});
-  const rows=Object.entries(agg).sort((a,b)=>(ITEMS[a[0]]||{}).seq>(ITEMS[b[0]]||{}).seq?1:-1);
-  invBody.innerHTML=rows.map(([k,v])=>`<tr><td class="n">${(ITEMS[k]||{seq:''}).seq}</td><td>${imgBtn(k[0]==='I'?+k.slice(1):INMAP[+k.slice(1)-1])}${esc((ITEMS[k]||{name:k}).name)}</td><td class="n">${num(v.q)}</td><td class="n">${v.ids.length}</td><td style="white-space:normal">${v.ids.sort().join('、')}</td></tr>`).join('')||'<tr><td colspan="5">尚無在庫紀錄。點選圖上的板位，再按「入庫」即可登錄。</td></tr>';
+  INV_AGG=agg;renderInv();
   renderSelbar();renderLog();
 }
 function renderSelbar(){
@@ -1257,6 +1352,19 @@ plan.addEventListener('pointerdown',e=>{
     edMsg.className='msg ok';edMsg.textContent=edSel.size?`已選取 ${edSel.size} 格，拖曳任一已選儲格即可整批移動（Shift 可加選）`:'';previewDraft()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);
 });
+// 進出貨模式：按住儲格滑動可連續多選；起點若已選取則改為連續取消
+plan.addEventListener('pointerdown',e=>{
+  if(!ioMode||editMode||mode3d||HIST||e.button!==0)return;
+  const b0=e.target.closest('.slot');if(!b0||b0.classList.contains('off'))return;
+  e.preventDefault();const add=!sel.has(b0.dataset.s),seen=new Set();let moved=false;
+  const hit=b=>{if(!b||b.classList.contains('off')||seen.has(b.dataset.s))return;const id=b.dataset.s;
+    if(layout().blocked.includes(id))return;seen.add(id);add?sel.add(id):sel.delete(id);
+    b.classList.toggle('sel',sel.has(id));b.setAttribute('aria-pressed',sel.has(id));renderSelbar()};
+  hit(b0);
+  const mv=ev=>{const el=document.elementFromPoint(ev.clientX,ev.clientY);const b=el&&el.closest&&el.closest('.slot');if(b&&plan.contains(b)){if(b!==b0)moved=true;hit(b)}};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);edSkipClick=true;setTimeout(()=>edSkipClick=false,0)};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+});
 plan.addEventListener('click',e=>{
   if(mode3d)return;
   if(edSkipClick){edSkipClick=false;return}
@@ -1404,12 +1512,41 @@ mvForm.addEventListener('submit',async e=>{
   else err(`只完成 ${done} / ${plans.length} 格，其餘未儲存，請再試一次。`);
 });
 let names={};
+// 庫存彙總：編號徽章（與地圖儲格數字相同）、篩選、點列在地圖標示
+let INV_AGG={},invOn='';
+const itemNo=k=>{const it=ITEMS[k];return it?(it.kind===2?'P':'')+(+it.seq.slice(1)):k};
+function renderInv(){
+  const q=invQ.value.trim().toUpperCase(),kd=(document.querySelector('input[name=invK]:checked')||{}).value||'';
+  const all=Object.entries(INV_AGG).sort((a,b)=>(ITEMS[a[0]]||{}).seq>(ITEMS[b[0]]||{}).seq?1:-1);
+  const rows=all.filter(([k,v])=>{const it=ITEMS[k]||{name:k};if(kd&&String(it.kind)!==kd)return false;return!q||it.name.toUpperCase().includes(q)||itemNo(k).toUpperCase()===q||v.ids.some(x=>x.toUpperCase().startsWith(q))});
+  const tq=all.reduce((a,[,v])=>a+v.q,0),tp=all.reduce((a,[,v])=>a+v.ids.length,0);
+  invSum.textContent=`${all.length} 品項・${num(tp)} 板・${num(tq)} 件${rows.length!==all.length?`｜顯示 ${rows.length} 項`:''}`;
+  invBody.innerHTML=rows.map(([k,v])=>{const it=ITEMS[k]||{name:k,kind:1},ids=v.ids.sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    return`<tr data-k="${k}" class="${invOn===k?'on':''}"><td><span class="inum k${it.kind}" title="${esc(it.seq||'')}">${itemNo(k)}</span></td><td>${imgBtn(k[0]==='I'?+k.slice(1):INMAP[+k.slice(1)-1])}${esc(it.name)}</td><td class="n">${num(v.q)}</td><td class="n">${v.ids.length}</td><td><div class="locs">${ids.slice(0,8).map(x=>`<span class="chip">${x}</span>`).join('')}${ids.length>8?`<span class="more" title="${ids.join('、')}">＋${ids.length-8}</span>`:''}</div></td></tr>`}).join('')
+    ||`<tr><td colspan="5" class="note">${all.length?'沒有符合篩選的商品。':'尚無在庫紀錄。按「編輯進出貨」選取儲格後即可入庫。'}</td></tr>`;
+}
+invQ.addEventListener('input',renderInv);
+document.querySelectorAll('input[name=invK]').forEach(r=>r.addEventListener('change',renderInv));
+invBody.addEventListener('click',e=>{if(e.target.closest('button'))return;const tr=e.target.closest('tr[data-k]');if(!tr)return;
+  const k=tr.dataset.k;invOn=invOn===k?'':k;flQ.value=invOn?(ITEMS[k]||{name:''}).name:'';renderFloor();
+  if(invOn){const c=plan.querySelector('.slot.hl');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}});
+// 最近異動：依日期分組、入出庫篩選、件數靠右
 async function renderLog(){
-  const ms=S.moves.slice(0,40);
+  const kd=(document.querySelector('input[name=logK]:checked')||{}).value||'';
+  const ms=S.moves.filter(m=>!kd||m.dir===kd).slice(0,60);
   const ids=[...new Set(ms.map(m=>m.by).filter(Boolean))];
   if(user&&ids.some(i=>!(i in names))){try{const ps=await user.profiles(ids);ids.forEach(i=>names[i]=(ps[i]&&ps[i].name)||'')}catch(e){}}
-  log.innerHTML=ms.map(m=>{const d=new Date(m.ts);return`<div><span class="t">${fmt(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span><span class="pill ${m.dir==='in'?'s-ok':'s-warn'}">${m.dir==='in'?'入':'出'}</span> ${esc(short(m.slot))}｜${esc((ITEMS[m.item]||{name:m.item}).name)} ${num(m.qty)} 件</span><span></span><span class="note">${esc(names[m.by]||'')}${m.note?'・'+esc(m.note):''}</span></div>`}).join('')||'<div><span></span><span class="note">尚無異動紀錄</span></div>';
+  const today=dayKey();let day='',h='';
+  ms.forEach(m=>{const d=new Date(m.ts),dk=isoD(d);
+    if(dk!==day){day=dk;h+=`<div class="lgday">${dk===today?'今天':fmt(d)}</div>`}
+    const it=ITEMS[m.item]||{name:m.item||'—',kind:1},inb=m.dir==='in',sub=[names[m.by],m.note].filter(Boolean).map(esc).join('・');
+    h+=`<div class="lg"><div class="tm"><b>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</b></div>
+      <div class="what"><div class="l1"><span class="pill ${inb?'s-ok':'s-warn'}">${inb?'入':'出'}</span><span class="chip">${esc(short(m.slot||''))}</span>${m.item?`<span class="inum k${it.kind}">${itemNo(m.item)}</span>`:''}<span class="nm" title="${esc(it.name)}">${esc(it.name)}</span></div>${sub?`<div class="sub">${sub}</div>`:''}</div>
+      <div class="q ${inb?'in':'out'}">${inb?'+':'−'}${num(m.qty)}</div></div>`});
+  logSum.textContent=`最近 ${ms.length} 筆`;
+  log.innerHTML=h||'<div class="note" style="padding:12px 0">尚無異動紀錄</div>';
 }
+document.querySelectorAll('input[name=logK]').forEach(r=>r.addEventListener('change',renderLog));
 
 // ---------- 加工進度 ----------
 function renderProgress(){
@@ -1448,18 +1585,35 @@ function renderCost(){
   if(!coFrom.dataset.user||!coFrom.value)coFrom.value=start;
   coFrom.min=coTo.min=start;if(coFrom.value<start)coFrom.value=start;
   if(!coTo.dataset.user||!coTo.value)coTo.value=today;
-  if(!stDate.value)stDate.value=today;stDate.max=today;
+  if(!stDate.value)stDate.value=today;stDate.max=today;if(!maDate.value)maDate.value=today;
   const pal=(S.days||{}).list||{},pro=(S.proclog||{}).days||{},man=(S.stockadd||{}).list||{};
   const manCum=k=>Object.keys(man).filter(x=>x<=k).reduce((s,x)=>s+(+man[x].sets||0),0);
   const a=isoP(coFrom.value),b=isoP(coTo.value<coFrom.value?coFrom.value:coTo.value);
-  let sumPal=0,sumSet=0,maxPal=0;const rows=[];
+  let sumPal=0,sumSet=0,maxPal=0;const rows=[],data=[];
   days(a,b).forEach(d=>{
     const k=isoD(d),prev=new Date(d);prev.setDate(prev.getDate()-1);
     const m=man[k]||{},pallets=carry(pal,k)+(+m.pal||0),tot=carry(pro,k)+manCum(k),sets=Math.max(0,carry(pro,k)-carry(pro,isoD(prev)))+(+m.sets||0);
-    sumPal+=pallets;sumSet+=sets;maxPal=Math.max(maxPal,pallets);
-    rows.push(`<tr${k===today?' class="grp"':''}><td>${fmt(d)}（${'日一二三四五六'[d.getDay()]}）</td><td class="n">${num(pallets)}</td><td class="n">${num(sets)}</td><td class="n">${num(tot)}</td><td class="n">${man[k]?`${m.pal?'板 +'+num(m.pal)+' ':''}${m.sets?'組 +'+num(m.sets):''}${canWrite?` <button type="button" class="b" data-madel="${k}" aria-label="刪除手動新增">✕</button>`:''}`:''}</td></tr>`);
+    const pk=isoD(prev),prevPal=carry(pal,pk)+(+(man[pk]||{}).pal||0);
+    sumPal+=pallets;sumSet+=sets;maxPal=Math.max(maxPal,pallets);data.push({d,k,pallets,sets,tot,m,diff:pallets-prevPal});
   });
-  coBody.innerHTML=rows.join('')+`<tr class="grp"><td>合計</td><td class="n">${num(sumPal)} 板日</td><td class="n">${num(sumSet)}</td><td></td><td></td></tr>`;
+  const pmax=Math.max(1,maxPal);
+  data.slice().reverse().forEach(({d,k,pallets,sets,tot,m,diff})=>{
+    const wd=d.getDay(),df=diff>0?`<span class="up">▲ ${num(diff)}</span>`:diff<0?`<span class="dn">▼ ${num(-diff)}</span>`:'<span class="zero">—</span>';
+    rows.push(`<tr class="${k===today?'today':''} ${wd===0||wd===6?'we':''}"><td>${fmt(d)}（${'日一二三四五六'[wd]}）${k===today?' <span class="pill s-ok">今天</span>':''}</td><td class="n"><span class="pb"><i style="width:${Math.round(pallets/pmax*80)}px"></i>${num(pallets)}</span></td><td class="n">${df}</td><td class="n">${sets?num(sets):'<span class="zero">0</span>'}</td><td class="n">${num(tot)}</td><td class="n">${man[k]?`${m.pal?'板 +'+num(m.pal)+' ':''}${m.sets?'組 +'+num(m.sets):''}${canWrite?` <button type="button" class="b sm" data-madel="${k}" aria-label="刪除手動補登">✕</button>`:''}`:''}</td></tr>`);
+  });
+  coBody.innerHTML=rows.join('')||'<tr><td colspan="6" class="note">這段期間沒有資料。</td></tr>';
+  // 合計：表格匯出用（隱藏的 tfoot）＋表格下方固定的合計列（不在捲動區內，避免捲動時被資料穿透）
+  coFoot.innerHTML=`<tr><td>合計（${data.length} 天）</td><td class="n">${num(sumPal)} 板日</td><td class="n">平均 ${num(data.length?sumPal/data.length:0)} 板</td><td class="n">${num(sumSet)}</td><td></td><td></td></tr>`;
+  coTot.innerHTML=`<span class="ttl">合計（${data.length} 天）</span><span>庫存<b>${num(sumPal)}</b> 板日</span><span>平均<b>${num(data.length?sumPal/data.length:0)}</b> 板／天</span><span>最高<b>${num(maxPal)}</b> 板</span><span>加工<b>${num(sumSet)}</b> 組</span>`;
+  // 趨勢圖：長條＝庫存板數，折線＝當日加工組數
+  const W=Math.max(320,coChart.clientWidth||800),H=170,pl=36,pr=40,pt=10,pb=22,n=data.length,bw=(W-pl-pr)/Math.max(1,n),smax=Math.max(1,...data.map(x=>x.sets));
+  const y1=v=>pt+(H-pt-pb)*(1-v/pmax),y2=v=>pt+(H-pt-pb)*(1-v/smax);
+  const step=Math.ceil(n/12);
+  coChart.innerHTML=n?`<div class="lg2"><span><i style="background:var(--accent);opacity:.55"></i>庫存板數（左軸）</span><span><i style="background:var(--ok)"></i>當日加工組數（右軸）</span></div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">
+    ${[0,.5,1].map(f=>`<line x1="${pl}" x2="${W-pr}" y1="${y1(pmax*f)}" y2="${y1(pmax*f)}" stroke="var(--line)" stroke-dasharray="3 3"/><text x="${pl-6}" y="${y1(pmax*f)+4}" font-size="10" text-anchor="end" fill="var(--mute)">${num(pmax*f)}</text><text x="${W-pr+6}" y="${y2(smax*f)+4}" font-size="10" fill="var(--ok)">${num(smax*f)}</text>`).join('')}
+    ${data.map((x,i)=>`<rect x="${pl+i*bw+bw*.15}" y="${y1(x.pallets)}" width="${bw*.7}" height="${H-pb-y1(x.pallets)}" rx="2" fill="var(--accent)" opacity="${x.k===today?.9:.5}"><title>${fmt(x.d)}：${num(x.pallets)} 板・加工 ${num(x.sets)} 組</title></rect>${i%step===0?`<text x="${pl+i*bw+bw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--mute)">${fmt(x.d)}</text>`:''}`).join('')}
+    <polyline fill="none" stroke="var(--ok)" stroke-width="2" points="${data.map((x,i)=>`${pl+i*bw+bw/2},${y2(x.sets)}`).join(' ')}"/>
+  </svg>`:'';
   coKpi.innerHTML=[
     ['今日庫存板數',num(carry(pal,today)+(+(man[today]||{}).pal||0)),'使用中儲位格數'],
     ['期間最高板數',num(maxPal),`${fmt(a)}–${fmt(b)}・${rows.length} 天`],
@@ -1467,7 +1621,13 @@ function renderCost(){
     ['累計加工組數',num(carry(pro,today)+manCum(today)),'至今日'],
   ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
 }
-['coFrom','coTo'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{e.target.dataset.user='1';renderCost()}));
+['coFrom','coTo'].forEach(id=>document.getElementById(id).addEventListener('change',e=>{e.target.dataset.user='1';document.querySelectorAll('input[name=coQ]').forEach(r=>r.checked=false);renderCost()}));
+// 快速期間：近 N 天／全部
+document.querySelectorAll('input[name=coQ]').forEach(r=>r.addEventListener('change',()=>{
+  const t=dayKey();coTo.value=t;coTo.dataset.user='1';
+  if(r.value==='all'){coFrom.value=coFrom.min||t}else{const d=isoP(t);d.setDate(d.getDate()-(+r.value-1));const s=isoD(d);coFrom.value=coFrom.min&&s<coFrom.min?coFrom.min:s}
+  coFrom.dataset.user='1';renderCost()}));
+addEventListener('resize',()=>{if(view==='cost')renderCost()});
 coExport.addEventListener('click',()=>{
   const tb=coBody.closest('table'),q=s=>{s=String(s).replace(/\s+/g,' ').replace(/✕/g,'').trim();return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const lines=[...tb.querySelectorAll('tr')].map(tr=>[...tr.children].map(c=>q(c.textContent)).join(','));
