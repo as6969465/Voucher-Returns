@@ -1113,7 +1113,7 @@ async function saveLayout(){
   const keep=S.layout;S.layout=draft;const ids=new Set(slotIds());S.layout=keep;
   const lost=Object.entries(S.slots).filter(([id,s])=>s.qty>0&&!ids.has(id)).map(([id])=>short(id));
   if(lost.length){edMsg.className='msg err';edMsg.textContent=`以下板位仍有庫存，請先出庫再刪除或停用：${lost.slice(0,8).join('、')}${lost.length>8?'…':''}`;return false}
-  return await write1('layout','DD3',draft);
+  return await write1('layout','DD3',layoutEnc(draft));
 }
 btnEdit.addEventListener('click',async()=>{
   if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;sel.clear();edSel.clear();edMsg.textContent='';renderFloor();return}
@@ -1340,9 +1340,9 @@ function renderProgress(){
   buildPlan();
   const q=pgQ.value.trim();
   const done=(i,w)=>((S.proc[i+1]||{})['w'+w])||0;
-  const tot=PROC.reduce((a,r)=>a+r[6],0);
-  const sumW=w=>PROC.reduce((a,r,i)=>a+Math.min(done(i,w),r[3+w]),0);
-  const all=sumW(0)+sumW(1)+sumW(2);
+  const tot=PROC.reduce((a,r)=>a+(r[3]||0),0);
+  const sumW=w=>PROC.reduce((a,r,i)=>a+Math.min(done(i,w),r[3+w]||0),0);
+  const all=sumW(0);
   const planNow=PROC.reduce((a,r,i)=>a+[0].reduce((b,w)=>b+planTo(i,w,TODAY),0),0);
   pgKpi.innerHTML=[
     ['完成組數',num(all),`目標 ${num(tot)}・尚餘 ${num(tot-all)} 組`],
@@ -1353,9 +1353,10 @@ function renderProgress(){
   PROC.forEach((r,i)=>{
     if(q&&!r[2].includes(q))return;n++;
     if(r[1]!==cat){cat=r[1];h+=`<tr class="grp"><td colspan="7">${esc(r[1])}</td></tr>`}
-    const d=[0].map(w=>Math.min(done(i,w),r[3+w])),sum=d[0]+d[1]+d[2],pct=sum/r[6]*100;
+    // 目前只追蹤大肚倉（w=0）：進度以大肚目標 r[3] 計算
+    const d=[0].map(w=>Math.min(done(i,w),r[3+w])),sum=d[0],tgt=r[3]||0,pct=tgt?Math.min(100,sum/tgt*100):0;
     const pl=[0].reduce((a,w)=>a+planTo(i,w,TODAY),0),gap=sum-pl;
-    const st=sum>=r[6]?['已完成','s-ok']:pl===0?['未到排程','s-idle']:gap>=0?['符合進度','s-ok']:gap>-0.15*r[6]?[`落後 ${num(-gap)}`,'s-warn']:[`落後 ${num(-gap)}`,'s-bad'];
+    const st=tgt&&sum>=tgt?['已完成','s-ok']:pl===0?['未到排程','s-idle']:gap>=0?['符合進度','s-ok']:gap>-0.15*tgt?[`落後 ${num(-gap)}`,'s-warn']:[`落後 ${num(-gap)}`,'s-bad'];
     h+=`<tr><td class="n">${r[0]}</td><td>${imgBtn(INMAP[i])}${esc(r[2])}${r[7]?` <span class="pill s-warn">${esc(r[7])}</span>`:''}</td>${[0].map(w=>`<td class="n"><input class="qty" id="pg${r[0]}-${w}" data-p="${r[0]}" data-w="${w}" type="number" min="0" max="${r[3+w]}" value="${done(i,w)||''}" placeholder="0" ${canWrite?'':'disabled'} aria-label="${WH[w]} ${esc(r[2])} 完成組數"> / ${num(r[3+w])}</td>`).join('')}
     <td><div class="prog"><div class="bar"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="note">${pct.toFixed(0)}%</span></div></td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`});
   pgBody.innerHTML=h;pgCnt.textContent=`${n} 個組合`;
@@ -1487,8 +1488,11 @@ async function write(col,id,data){
   try{await db.collection(col).doc(String(id)).set(data);return true}
   catch(e){if(e&&e.code==='invalid_argument'){dbWritable=false;canWrite=false;banner('你的權限只能檢視，無法登錄資料。');emit()}else banner('儲存失敗，請稍後再試（'+(e&&e.code||'unknown')+'）。');return false}
 }
+// Firestore 不接受「陣列中的陣列」：儲格 cells、代號 labels 存檔時轉成 "代號|列|欄" 字串，讀取時還原
+function layoutEnc(L){const o=Object.assign({},L);['cells','labels'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].map(a=>Array.isArray(a)?a.join('|'):a)});return o}
+function layoutDec(L){if(!L)return L;const o=Object.assign({},L);['cells','labels'].forEach(k=>{if(Array.isArray(o[k]))o[k]=o[k].map(s=>{if(typeof s!=='string')return s;const p=s.split('|');return[p[0],...p.slice(1).map(Number)]})});return o}
 async function write1(col,id,data){
-  S.layout=data;emit();
+  S.layout=layoutDec(data);emit();
   if(!db)return true;
   try{await db.collection(col).doc(id).set(data);return true}
   catch(e){banner('平面圖儲存失敗（'+(e&&e.code||'unknown')+'）。');return false}
@@ -1595,7 +1599,7 @@ async function connectFirestore(){
   db.doc('layout/stockadd').onSnapshot(d=>{S.stockadd=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/worklog').onSnapshot(d=>{S.worklog=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/proclog').onSnapshot(d=>{S.proclog=d.exists?d.data():null;emit()},()=>{});
-  db.doc('layout/DD3').onSnapshot(d=>{if(d.exists&&!editMode){S.layout=d.data();emit()}},()=>{});
+  db.doc('layout/DD3').onSnapshot(d=>{if(d.exists&&!editMode){S.layout=layoutDec(d.data());emit()}},()=>{});
   sub('sched',s=>{S.sched={};s.docs.forEach(d=>S.sched[d.id]=d.data())});
   sub('slots',s=>{S.slots={};s.docs.forEach(d=>S.slots[d.id]=d.data())});
   db.collection('moves').orderBy('ts','desc').limit(60).onSnapshot(s=>{S.moves=s.docs.map(d=>d.data());emit()},()=>{});
