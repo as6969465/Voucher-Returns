@@ -146,7 +146,7 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .seg2 button:first-child{border-radius:4px 0 0 4px}.seg2 button:last-child{border-radius:0 4px 4px 0}
 .seg2 button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .msg{font-size:12.5px;min-height:1.4em}
-.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}.msg.warn{display:block;margin:8px 0;padding:8px 12px;border-radius:4px;background:color-mix(in srgb,#d97706 14%,transparent);color:#b45309;font-weight:700}
 .log{max-height:260px;overflow:auto;font-size:12px;display:flex;flex-direction:column}
 .log div{padding:5px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
 .log .t{font-family:var(--mono);color:var(--mute)}
@@ -1177,7 +1177,10 @@ async function saveLayout(){
   edRen={};return true;
 }
 btnEdit.addEventListener('click',async()=>{
-  if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;edRen={};sel.clear();edSel.clear();edMsg.textContent='';renderFloor();return}
+  if(!editMode){if(!canWrite)return;editMode=true;ioMode=false;draft=null;edRen={};sel.clear();edSel.clear();edMsg.textContent='';renderFloor();
+    // 進入編輯時自動檢查：編號不是依位置排序的代號，直接重新編號，按儲存即套用
+    if(draft&&draft.xl&&draft.cells){const n=renumber();if(n){edMsg.className='msg warn';edMsg.textContent=`已自動將 ${n} 格依位置（由上而下、由左而右）重新編號，請按上方「編輯中（點此儲存）」套用；不要套用請按「取消編輯」。`;previewDraft()}}
+    return}
   if(await saveLayout()){editMode=false;draft=null;renderFloor()}
 });
 plan.addEventListener('pointerdown',e=>{
