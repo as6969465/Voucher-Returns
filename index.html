@@ -698,8 +698,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
       <label class="datepick admin-only">人數<input type="number" id="wkPpl" min="1" step="1" value="1" inputmode="numeric" class="price"></label>
       <button type="button" class="b p admin-only" id="wkStart">開始計時</button>
       <span class="admin-only masep" aria-hidden="true"></span>
-      <label class="datepick admin-only">開始<input type="time" id="wkFrom"></label>
-      <label class="datepick admin-only">結束<input type="time" id="wkTo"></label>
+      <label class="datepick admin-only">時數<input type="number" id="wkHrs" min="0.1" step="0.5" inputmode="decimal" class="price" placeholder="小時" style="width:70px"></label>
       <button type="button" class="b admin-only" id="wkAdd">手動建立</button>
       <button type="button" class="b" id="wkExport">匯出 Excel（CSV）</button>
       <span class="msg" id="wkMsg"></span>
@@ -1841,11 +1840,11 @@ async function saveWork(list){
 function wkEdit(id,fn){const list=JSON.parse(JSON.stringify(wkList())),r=list.find(x=>x.id===id);if(!r)return;fn(r,list);saveWork(list.filter(x=>!x.del))}
 function renderWork(){
   if(!wkDate.value)wkDate.value=dayKey();
-  const d=wkDate.value,rows=wkList().filter(r=>r.day===d).sort((a,b)=>a.start-b.start);
+  const d=wkDate.value,rows=wkList().filter(r=>r.day===d).sort((a,b)=>(a.start||0)-(b.start||0));
   const tot=rows.reduce((a,r)=>a+wkMs(r)*r.ppl,0)/3600000,run=rows.filter(r=>r.run).length;
   wkKpi.innerHTML=[['作業筆數',rows.length,`${new Set(rows.map(r=>r.item)).size} 個品項`],['計時中',run,'筆'],['總人數',num(rows.reduce((a,r)=>a+r.ppl,0)),'各筆人數加總'],['總工時',tot.toFixed(2),'人時']]
     .map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
-  wkBody.innerHTML=rows.map(r=>{const ms=wkMs(r),st=r.done?'已完成':r.run?'計時中':'暫停';
+  wkBody.innerHTML=rows.map(r=>{const ms=wkMs(r),st=r.manual?'手動建立':r.done?'已完成':r.run?'計時中':'暫停';
     const ctl=canWrite?(r.done?'':`<button type="button" class="b" data-wk="${r.run?'pause':'go'}" data-id="${r.id}">${r.run?'暫停':'繼續'}</button><button type="button" class="b p" data-wk="stop" data-id="${r.id}">停止</button>`)+`<button type="button" class="b" data-wk="del" data-id="${r.id}">刪除</button>`:'';
     return`<tr><td>${esc(r.item)}</td><td class="n">${canWrite?`<input type="number" min="1" step="1" class="price" data-wkp="${r.id}" value="${r.ppl}" style="width:60px">`:r.ppl}</td><td>${hm(r.start)}</td><td>${hm(r.end)}</td><td class="n" ${r.run?`data-tick="${r.id}"`:''} style="font-family:var(--mono)">${hms(ms)}</td><td class="n" ${r.run?`data-tickh="${r.id}"`:''}>${(ms*r.ppl/3600000).toFixed(2)}</td><td>${st}</td><td style="white-space:nowrap">${ctl}</td></tr>`}).join('')||'<tr><td colspan="8">這天還沒有作業紀錄。</td></tr>';
 }
@@ -1863,20 +1862,25 @@ wkAdd.addEventListener('click',()=>{
   if(!canWrite)return;const item=wkItem.value.trim().slice(0,80),ppl=Math.max(1,Math.floor(+wkPpl.value||0)),day=wkDate.value||dayKey();
   const err=m=>{wkMsg.className='msg err';wkMsg.textContent=m};
   if(!item){err('請輸入作業品項');wkItem.focus();return}
-  if(!wkFrom.value||!wkTo.value){err('請填開始與結束時間');return}
-  const at=v=>{const[y,m,d]=day.split('-').map(Number),[h,mi]=v.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
-  const s=at(wkFrom.value),e=at(wkTo.value);if(e<=s){err('結束時間要晚於開始時間');return}
+  const hrs=+wkHrs.value;if(!(hrs>0)||hrs>24){err('請輸入時數（0–24 小時）');wkHrs.focus();return}
   wkMsg.className='msg';wkMsg.textContent='已建立';
-  saveWork([...wkList(),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),day,item,ppl,acc:e-s,run:null,start:s,end:e,done:true,manual:true}]);wkItem.value='';wkFrom.value='';wkTo.value='';
+  saveWork([...wkList(),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),day,item,ppl,acc:Math.round(hrs*3600000),run:null,start:null,end:null,done:true,manual:true}]);wkItem.value='';wkHrs.value='';
 });
+function askDel(msg){return new Promise(res=>{
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center';
+  o.innerHTML=`<div role="alertdialog" aria-modal="true" style="background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:20px 22px;min-width:280px;box-shadow:0 10px 30px rgba(0,0,0,.25)"><div style="font-weight:700;margin-bottom:16px">${esc(msg)}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="b" data-r="0">取消</button><button type="button" class="b" data-r="1" style="background:var(--bad);border-color:var(--bad);color:#fff">確認刪除</button></div></div>`;
+  const done=v=>{o.remove();document.removeEventListener('keydown',k);res(v)},k=e=>{if(e.key==='Escape')done(false)};
+  o.addEventListener('click',e=>{if(e.target===o)return done(false);const x=e.target.closest('[data-r]');if(x)done(x.dataset.r==='1')});
+  document.addEventListener('keydown',k);document.body.appendChild(o);o.querySelector('[data-r="0"]').focus();
+})}
 wkBody.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b||!canWrite)return;const a=b.dataset.wk,now=Date.now();
-  if(a==='del'&&!confirm('確定刪除這筆作業紀錄？'))return;
+  if(a==='del'){askDel('確定刪除這筆作業紀錄？').then(ok=>{if(ok)wkEdit(b.dataset.id,r=>{r.del=true})});return}
   wkEdit(b.dataset.id,r=>{if(a==='pause'&&r.run){r.acc+=now-r.run;r.run=null}else if(a==='go'&&!r.run){r.run=now}else if(a==='stop'){if(r.run)r.acc+=now-r.run;r.run=null;r.done=true;r.end=now}else if(a==='del')r.del=true})});
 wkBody.addEventListener('change',e=>{const i=e.target.closest('[data-wkp]');if(!i||!canWrite)return;const v=Math.max(1,Math.floor(+i.value||0));wkEdit(i.dataset.wkp,r=>{r.ppl=v})});
 wkExport.addEventListener('click',()=>{
   const d=wkDate.value,rows=wkList().filter(r=>r.day===d).sort((a,b)=>a.start-b.start);
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-  const csv='﻿'+[['日期','品項','人數','開始','結束','計時','工時(人時)','狀態'],...rows.map(r=>[r.day,r.item,r.ppl,hm(r.start),hm(r.end),hms(wkMs(r)),(wkMs(r)*r.ppl/3600000).toFixed(2),r.done?'已完成':r.run?'計時中':'暫停'])].map(r=>r.map(q).join(',')).join('\r\n');
+  const csv='﻿'+[['日期','品項','人數','開始','結束','計時','工時(人時)','狀態'],...rows.map(r=>[r.day,r.item,r.ppl,hm(r.start),hm(r.end),hms(wkMs(r)),(wkMs(r)*r.ppl/3600000).toFixed(2),r.manual?'手動':r.done?'已完成':r.run?'計時中':'暫停'])].map(r=>r.map(q).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`作業紀錄_${d}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 });
 
