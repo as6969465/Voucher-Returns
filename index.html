@@ -265,7 +265,6 @@ button.b.sm{padding:1px 8px;font-size:12px}
 #scCal.brief td.lbl,#scCal.brief th.lbl,#scCal:not(.brief) td.i4,#scCal:not(.brief) th.i4{box-shadow:1px 0 0 var(--line)}
 #scCal tbody td.d{border-bottom:1px solid var(--line)}
 #scCal td.d.proc,#scCal td.d.draft,#scCal td.d.ship{font-size:10.5px;letter-spacing:0}
-#scCal tr.picking td.d{background-color:transparent}
 #scCal tr.picking td.sq,#scCal tr.picking td.lbl,#scCal tr.picking td.inf{background:var(--accent-soft)}
 #scCal td.d.proc,#scCal td.d.draft{position:relative}
 #scCal .runl{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
@@ -292,7 +291,7 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .seg button[aria-checked="true"]{background:var(--accent);color:#fff}
 .cal .shipin{font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
 .cal td.d.pstart{background:var(--ink)!important}
-.cal tr.picking td{background-color:var(--accent-soft)}
+.cal tr.picking td:not(.d){background-color:var(--accent-soft)}
 .date{font-family:var(--mono);font-size:12.5px}
 input.dt{padding:2px 4px;font-family:var(--mono);font-size:12px}
 /* 平面圖編輯與 3D */
