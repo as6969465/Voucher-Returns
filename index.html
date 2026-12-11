@@ -697,6 +697,10 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
       <input id="wkItem" class="admin-only" type="search" placeholder="作業品項（可輸入或選擇）" list="itemList" style="min-width:240px">
       <label class="datepick admin-only">人數<input type="number" id="wkPpl" min="1" step="1" value="1" inputmode="numeric" class="price"></label>
       <button type="button" class="b p admin-only" id="wkStart">開始計時</button>
+      <span class="admin-only masep" aria-hidden="true"></span>
+      <label class="datepick admin-only">開始<input type="time" id="wkFrom"></label>
+      <label class="datepick admin-only">結束<input type="time" id="wkTo"></label>
+      <button type="button" class="b admin-only" id="wkAdd">手動建立</button>
       <button type="button" class="b" id="wkExport">匯出 Excel（CSV）</button>
       <span class="msg" id="wkMsg"></span>
     </div>
@@ -1854,6 +1858,16 @@ wkStart.addEventListener('click',()=>{
   if(!item){wkMsg.className='msg err';wkMsg.textContent='請輸入作業品項';wkItem.focus();return}
   const now=Date.now(),day=dayKey();wkDate.value=day;wkMsg.textContent='';
   saveWork([...wkList(),{id:now.toString(36)+Math.random().toString(36).slice(2,6),day,item,ppl,acc:0,run:now,start:now,end:null,done:false}]);wkItem.value='';
+});
+wkAdd.addEventListener('click',()=>{
+  if(!canWrite)return;const item=wkItem.value.trim().slice(0,80),ppl=Math.max(1,Math.floor(+wkPpl.value||0)),day=wkDate.value||dayKey();
+  const err=m=>{wkMsg.className='msg err';wkMsg.textContent=m};
+  if(!item){err('請輸入作業品項');wkItem.focus();return}
+  if(!wkFrom.value||!wkTo.value){err('請填開始與結束時間');return}
+  const at=v=>{const[y,m,d]=day.split('-').map(Number),[h,mi]=v.split(':').map(Number);return new Date(y,m-1,d,h,mi).getTime()};
+  const s=at(wkFrom.value),e=at(wkTo.value);if(e<=s){err('結束時間要晚於開始時間');return}
+  wkMsg.className='msg';wkMsg.textContent='已建立';
+  saveWork([...wkList(),{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),day,item,ppl,acc:e-s,run:null,start:s,end:e,done:true,manual:true}]);wkItem.value='';wkFrom.value='';wkTo.value='';
 });
 wkBody.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b||!canWrite)return;const a=b.dataset.wk,now=Date.now();
   if(a==='del'&&!confirm('確定刪除這筆作業紀錄？'))return;
