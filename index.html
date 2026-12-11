@@ -241,7 +241,7 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .cal td.pk:hover{outline:2px solid var(--ink);outline-offset:-2px}
 .cal td.d.arr{box-shadow:inset 0 0 0 3px var(--ok)}
 .cal th.i1,.cal td.i1,.cal th.i2,.cal td.i2,.cal th.i3,.cal td.i3,.cal th.i4,.cal td.i4{position:sticky;z-index:2;background:var(--panel);box-sizing:border-box}
-#scCal th.lbl,#scCal td.lbl{width:200px;min-width:200px;max-width:200px}
+#scCal th.lbl,#scCal td.lbl{width:330px;min-width:330px;max-width:330px}
 .cal th.i1,.cal td.i1{left:240px;width:118px;min-width:118px}
 .cal th.i2,.cal td.i2{left:358px;width:58px;min-width:58px}
 .cal th.i3,.cal td.i3{left:416px;width:62px;min-width:62px}
@@ -264,22 +264,19 @@ button.b.sm{padding:1px 8px;font-size:12px}
 #scCal table.twohead thead tr.mrow th.mth{border-left:1px solid var(--line)}
 #scCal.brief td.lbl,#scCal.brief th.lbl,#scCal:not(.brief) td.i4,#scCal:not(.brief) th.i4{box-shadow:1px 0 0 var(--line)}
 #scCal tbody td.d{border-bottom:1px solid var(--line)}
-#scCal td.d.on{background:linear-gradient(transparent 30%,color-mix(in srgb,var(--gold) 55%,transparent) 30% 70%,transparent 70%)}
-#scCal td.d.on.done{background:linear-gradient(transparent 32%,var(--ok-soft) 32% 68%,transparent 68%)}
-#scCal td.d.proc{background:linear-gradient(transparent 18%,var(--accent) 18% 82%,transparent 82%)}
-#scCal td.d.proc.bad{background:linear-gradient(transparent 18%,var(--warn) 18% 82%,transparent 82%)}
-#scCal td.d.draft{background:linear-gradient(transparent 18%,var(--accent) 18% 82%,transparent 82%);opacity:.7}
-#scCal td.d.ship{background:linear-gradient(transparent 18%,var(--bad) 18% 82%,transparent 82%)!important}
 #scCal td.d.proc,#scCal td.d.draft,#scCal td.d.ship{font-size:10.5px;letter-spacing:0}
 #scCal tr.picking td.d{background-color:transparent}
 #scCal tr.picking td.sq,#scCal tr.picking td.lbl,#scCal tr.picking td.inf{background:var(--accent-soft)}
 #scCal td.d.proc,#scCal td.d.draft{position:relative}
 #scCal .runl{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
-#scCal td.d.arr{box-shadow:none;background:linear-gradient(transparent 18%,var(--ok) 18% 82%,transparent 82%);color:#fff;font-size:10.5px;font-weight:700}
 #scCal table.twohead thead tr.mrow th.hd2{height:auto;line-height:normal;vertical-align:middle;background:var(--side);color:var(--mute);font-weight:600;font-size:13px;border-bottom:1px solid var(--line)}
 #scCal thead th.sq.hd2{text-align:center}
-#scCal .mlab{position:sticky;left:250px;display:inline-block}
-#scCal:not(.brief) .mlab{left:550px}
+#scCal th.i1,#scCal td.i1{left:370px}#scCal th.i2,#scCal td.i2{left:488px}#scCal th.i3,#scCal td.i3{left:546px}#scCal th.i4,#scCal td.i4{left:608px}
+#scCal table.twohead thead tr.mrow th.mi{left:370px}
+#scCal tbody td.sq,#scCal thead th.sq{text-align:center;padding-left:4px;padding-right:4px}
+#scCal thead th.lbl.hd2{padding-left:12px}
+#scCal .mlab{position:sticky;left:380px;display:inline-block}
+#scCal:not(.brief) .mlab{left:680px}
 .cal .infbtn{float:right;font-size:11px;padding:1px 6px;margin-left:6px}
 .cal th.inf,.cal td.inf{font-size:12px;padding-left:6px;padding-right:6px;white-space:nowrap}
 .cal td.inf small{margin-left:4px;color:var(--mute);font-size:10.5px}
@@ -1100,7 +1097,7 @@ function renderSchedule(){
       const base=useDraft?(inDraft?'draft':inb?'on':''):(q?(d<=ready(i)?'proc bad':'proc'):inb?'on':'');
       const isShip=shipD&&+d===+shipD;
       const cls=['d',edit?'pk':'',base,isArr?'arr':'',isShip?'ship':''].join(' ');
-      return `<td class="${cls}" data-r="${r[0]}" data-d="${iso(d)}" title="${fmt(d)}${inb?'｜預計進貨':''}${isArr?'｜完全到貨':''}${isShip?'｜配送日':''}${q?'｜加工 '+num(q)+' 組':''}">${isShip?'配':((q&&!useDraft)||inDraft)&&!(pd&&isP(pd))?runLab(j):isArr&&!q&&!inDraft?'✓':''}</td>`}).join('')}</tr>`;
+      return `<td class="${cls}" data-r="${r[0]}" data-d="${iso(d)}" title="${fmt(d)}${inb?'｜預計進貨':''}${isArr?'｜完全到貨':''}${isShip?'｜配送日':''}${q?'｜加工 '+num(q)+' 組':''}">${isShip?'配':((q&&!useDraft)||inDraft)?'加':isArr&&!q&&!inDraft?'✓':''}</td>`}).join('')}</tr>`;
     if(OPEN_BOM.has(r[0]))h+=bomRow(i);
   });
   scCal.innerHTML=h+'</tbody></table>';scCal.classList.toggle('brief',SC_BRIEF);
