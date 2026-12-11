@@ -274,6 +274,7 @@ button.b.sm{padding:1px 8px;font-size:12px}
 #scCal table.twohead thead tr.mrow th.mi{left:370px}
 #scCal tbody td.sq,#scCal thead th.sq{text-align:center;padding-left:4px;padding-right:4px}
 #scCal thead th.lbl.hd2{padding-left:12px}
+#scCal td.d.fin{background:var(--ok)!important;color:#fff!important;font-weight:700;font-size:11px}
 #scCal .mlab{position:sticky;left:380px;display:inline-block}
 #scCal:not(.brief) .mlab{left:680px}
 .cal .infbtn{float:right;font-size:11px;padding:1px 6px;margin-left:6px}
@@ -527,7 +528,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
       <div class="pact"><span class="note" id="scHint"></span><span class="seg" id="scTool" role="radiogroup" aria-label="設定項目" hidden><button type="button" role="radio" data-tool="proc" aria-checked="true">加工</button><button type="button" role="radio" data-tool="ship" aria-checked="false">配送</button></span><label class="admin-only note" style="display:inline-flex;align-items:center;gap:4px">日期顯示至 <input type="date" id="scEnd" style="font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)"></label><button type="button" class="b admin-only p" id="scEdit">編輯</button><button type="button" class="b" id="scCancel" hidden>取消</button><button type="button" class="b p" id="scSave" hidden>儲存</button></div>
     </div>
     <div class="cal" id="scCal"></div>
-    <div class="legend"><span><i style="background:var(--gold)"></i>預計進貨</span><span><i style="background:var(--panel);box-shadow:inset 0 0 0 3px var(--ok)"></i>完全到貨（✓）</span><span><i style="background:var(--accent)"></i>加工作業</span><span><i style="background:repeating-linear-gradient(45deg,var(--accent) 0 3px,var(--gold) 3px 6px)"></i>加工早於進貨完成</span></div>
+    <div class="legend"><span><i style="background:var(--gold)"></i>預計進貨</span><span><i style="background:var(--ok)"></i>加工完成（完）</span><span><i style="background:var(--panel);box-shadow:inset 0 0 0 3px var(--ok)"></i>完全到貨（✓）</span><span><i style="background:var(--accent)"></i>加工作業</span><span><i style="background:repeating-linear-gradient(45deg,var(--accent) 0 3px,var(--gold) 3px 6px)"></i>加工早於進貨完成</span></div>
   </div>
 </section>
 
@@ -713,7 +714,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
   <div class="panel">
     <h2>加工展開進度<span>各倉每日回報完成組數；與建議排程比較落後或超前</span></h2>
     <div class="tools"><input id="pgQ" type="search" placeholder="搜尋組合…"><span class="cnt" id="pgCnt"></span></div>
-    <div class="tbl"><table><thead><tr><th class="n">序</th><th>組合名稱</th><th class="n">完成/目標</th><th>總進度</th><th>對照排程</th></tr></thead><tbody id="pgBody"></tbody></table></div>
+    <div class="tbl"><table><thead><tr><th class="n">序</th><th>組合名稱</th><th class="n">完成/目標</th><th>總進度</th><th>對照排程</th><th>完成日期</th></tr></thead><tbody id="pgBody"></tbody></table></div>
   </div>
 </section>
 
@@ -1097,9 +1098,9 @@ function renderSchedule(){
       const q=PLAN[i][0][key(d)]||0,pd=j>0?CALD[j-1]:null,inb=d>=bomWin(i)[0]&&d<=bomWin(i)[1],isArr=arr&&+d===+arr;
       const useDraft=dr&&!dr.reset&&dr.days,inDraft=useDraft&&dr.days.includes(iso(d));
       const base=useDraft?(inDraft?'draft':inb?'on':''):(q?(d<=ready(i)?'proc bad':'proc'):inb?'on':'');
-      const isShip=shipD&&+d===+shipD;
-      const cls=['d',edit?'pk':'',base,isArr?'arr':'',isShip?'ship':''].join(' ');
-      return `<td class="${cls}" data-r="${r[0]}" data-d="${iso(d)}" title="${fmt(d)}${inb?'｜預計進貨':''}${isArr?'｜完全到貨':''}${isShip?'｜配送日':''}${q?'｜加工 '+num(q)+' 組':''}">${isShip?'配':((q&&!useDraft)||inDraft)?'加':isArr&&!q&&!inDraft?'✓':''}</td>`}).join('')}</tr>`;
+      const isShip=shipD&&+d===+shipD,isFin=finOf(r[0])===iso(d);
+      const cls=['d',edit?'pk':'',base,isArr?'arr':'',isShip?'ship':'',isFin?'fin':''].join(' ');
+      return `<td class="${cls}" data-r="${r[0]}" data-d="${iso(d)}" title="${fmt(d)}${inb?'｜預計進貨':''}${isArr?'｜完全到貨':''}${isShip?'｜配送日':''}${isFin?'｜加工完成':''}${q||inDraft?'｜加工日':''}">${isShip?'配':isFin?'完':((q&&!useDraft)||inDraft)?'加':isArr&&!q&&!inDraft?'✓':''}</td>`}).join('')}</tr>`;
     if(OPEN_BOM.has(r[0]))h+=bomRow(i);
   });
   scCal.innerHTML=h+'</tbody></table>';scCal.classList.toggle('brief',SC_BRIEF);
@@ -1143,6 +1144,7 @@ bomForm.addEventListener('submit',async e=>{
   bomModal.hidden=true;OPEN_BOM.add(bomId);emit();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bomModal.hidden)bomModal.hidden=true});
+const finOf=id=>((S.proc||{})[id]||{}).fin||'';
 const shipOf=id=>((S.ship||{}).map||{})[id]||'';
 scEdit.addEventListener('click',()=>{if(!canWrite)return;edit={d:{},ship:{},tool:'proc'};banner('');renderSchedule()});
 scCancel.addEventListener('click',()=>{edit=null;banner('');renderSchedule()});
@@ -1658,13 +1660,13 @@ function renderProgress(){
   let h='',cat='',n=0;
   PROC.forEach((r,i)=>{
     if(q&&!r[2].includes(q))return;n++;
-    if(r[1]!==cat){cat=r[1];h+=`<tr class="grp"><td colspan="7">${esc(r[1])}</td></tr>`}
+    if(r[1]!==cat){cat=r[1];h+=`<tr class="grp"><td colspan="8">${esc(r[1])}</td></tr>`}
     // 目前只追蹤大肚倉（w=0）：進度以大肚目標 r[3] 計算
     const d=[0].map(w=>Math.min(done(i,w),r[3+w])),sum=d[0],tgt=r[3]||0,pct=tgt?Math.min(100,sum/tgt*100):0;
     const pl=[0].reduce((a,w)=>a+planTo(i,w,TODAY),0),gap=sum-pl;
     const st=tgt&&sum>=tgt?['已完成','s-ok']:pl===0?['未到排程','s-idle']:gap>=0?['符合進度','s-ok']:gap>-0.15*tgt?[`落後 ${num(-gap)}`,'s-warn']:[`落後 ${num(-gap)}`,'s-bad'];
     h+=`<tr><td class="n">${r[0]}</td><td>${imgBtn(INMAP[i])}${esc(r[2])}${r[7]?` <span class="pill s-warn">${esc(r[7])}</span>`:''}</td>${[0].map(w=>`<td class="n"><input class="qty" id="pg${r[0]}-${w}" data-p="${r[0]}" data-w="${w}" type="number" min="0" max="${r[3+w]}" value="${done(i,w)||''}" placeholder="0" ${canWrite?'':'disabled'} aria-label="${WH[w]} ${esc(r[2])} 完成組數"> / ${num(r[3+w])}</td>`).join('')}
-    <td><div class="prog"><div class="bar"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="note">${pct.toFixed(0)}%</span></div></td><td><span class="pill ${st[1]}">${st[0]}</span></td></tr>`});
+    <td><div class="prog"><div class="bar"><i style="width:${pct}%;background:var(--ok)"></i></div><span class="note">${pct.toFixed(0)}%</span></div></td><td><span class="pill ${st[1]}">${st[0]}</span></td><td>${canWrite?`<input type="date" data-fin="${r[0]}" value="${finOf(r[0])}" aria-label="${esc(r[2])} 完成日期" style="font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)">`:finOf(r[0])?`<span class="pill s-ok">${fmt(fromIso(finOf(r[0])))}</span>`:'<span class="note">—</span>'}</td></tr>`});
   pgBody.innerHTML=h;pgCnt.textContent=`${n} 個組合`;
 }
 pgQ.addEventListener('input',renderProgress);
@@ -1819,6 +1821,8 @@ async function snapProc(){
   if(db){try{await db.doc('layout/proclog').set({days,at:Date.now()})}catch(e){banner('加工紀錄寫入失敗（'+(e&&e.code||'unknown')+'）。')}}
 }
 pgBody.addEventListener('change',async e=>{
+  const fp=e.target.dataset.fin;
+  if(fp){if(!canWrite)return;const cur=Object.assign({w0:0,w1:0,w2:0},S.proc[fp]);cur.fin=e.target.value||'';cur.at=Date.now();await write('proc',fp,cur);return}
   const p=e.target.dataset.p;if(!p)return;
   const w=+e.target.dataset.w,v=Math.max(0,parseInt(e.target.value||'0',10)||0);
   const cur=Object.assign({w0:0,w1:0,w2:0},S.proc[p]);cur['w'+w]=v;cur.at=Date.now();
