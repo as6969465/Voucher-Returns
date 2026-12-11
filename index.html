@@ -6,17 +6,17 @@
 /* 版面：頂部分頁（進貨排程／加工排程／廠域儲位／加工進度），每頁先摘要後明細；廠域以棧板格位平面圖呈現 */
 /* 配色：白底＋藍（主色）、綠（完成／成品）、紅（警示／逾期）；深色模式為黑底。字體：黑體 */
 :root{
-  --bg:#ffffff;--panel:#ffffff;--ink:#14213d;--mute:#5b6b82;--line:#dbe4ef;--sunk:#f1f6fc;
+  --bg:#ffffff;--panel:#ffffff;--ink:#14213d;--mute:#5b6b82;--line:#dbe4ef;--sunk:#f1f6fc;--side:#e9f0f8;
   --accent:#1f6fd1;--accent-soft:#e3eefc;--gold:#7db4f2;--gold-soft:#e6f1fd;
   --ok:#1a9a57;--ok-soft:#dff4e8;--warn:#d9480f;--warn-soft:#fdebe1;--bad:#d62f3a;--bad-soft:#fde4e6;--idle:#7a879a;--idle-soft:#edf1f6;
   --display:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif;--body:"Noto Sans TC","Microsoft JhengHei","PingFang TC","Heiti TC",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#000000;--panel:#0d0f12;--ink:#eef3fa;--mute:#93a1b5;--line:#232a33;--sunk:#151a21;
+  --bg:#000000;--panel:#0d0f12;--ink:#eef3fa;--mute:#93a1b5;--line:#232a33;--sunk:#151a21;--side:#161d27;
   --accent:#4d94ff;--accent-soft:#0f2240;--gold:#2f6db8;--gold-soft:#0f2240;
   --ok:#3fcf82;--ok-soft:#0f2b1c;--warn:#ff8a4c;--warn-soft:#331a0c;--bad:#ff5c66;--bad-soft:#3a1013;--idle:#93a1b5;--idle-soft:#1a2029;color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#000000;--panel:#0d0f12;--ink:#eef3fa;--mute:#93a1b5;--line:#232a33;--sunk:#151a21;
+  --bg:#000000;--panel:#0d0f12;--ink:#eef3fa;--mute:#93a1b5;--line:#232a33;--sunk:#151a21;--side:#161d27;
   --accent:#4d94ff;--accent-soft:#0f2240;--gold:#2f6db8;--gold-soft:#0f2240;
   --ok:#3fcf82;--ok-soft:#0f2b1c;--warn:#ff8a4c;--warn-soft:#331a0c;--bad:#ff5c66;--bad-soft:#3a1013;--idle:#93a1b5;--idle-soft:#1a2029;color-scheme:dark}
 *{box-sizing:border-box}
@@ -64,7 +64,7 @@ tr.grp td{background:var(--sunk);font-weight:700;font-size:12px}
 td input.qty{width:84px;text-align:right;font-family:var(--mono);padding:3px 6px}
 /* 時程格 */
 .cal{overflow-x:auto}
-.cal table{min-width:900px}
+.cal table{min-width:900px;border-collapse:separate;border-spacing:0}
 .cal th.d,.cal td.d{padding:0;width:26px;min-width:26px;text-align:center;font-family:var(--mono);font-size:10.5px}
 .cal th.d.we{color:var(--bad)}
 .cal th.d.now{background:var(--accent);color:#fff}
@@ -230,7 +230,7 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .prog{display:flex;align-items:center;gap:6px;min-width:120px}
 .prog .bar{flex:1;margin:0}
 /* 凍結表頭與左欄 */
-.cal{max-height:70vh;overflow:auto}
+.cal{max-height:70vh;overflow:auto;overscroll-behavior:contain}
 .cal th{top:0;z-index:3}
 .cal th.sq,.cal td.sq{position:sticky;left:0;z-index:2;background:var(--panel);width:40px;min-width:40px}
 .cal th.lbl,.cal td.lbl{position:sticky;left:40px;z-index:2;background:var(--panel);max-width:220px;overflow:hidden;text-overflow:ellipsis}
@@ -240,6 +240,57 @@ button.b.sm{padding:1px 8px;font-size:12px}
 .cal td.pk{cursor:pointer}
 .cal td.pk:hover{outline:2px solid var(--ink);outline-offset:-2px}
 .cal td.d.arr{box-shadow:inset 0 0 0 3px var(--ok)}
+.cal th.i1,.cal td.i1,.cal th.i2,.cal td.i2,.cal th.i3,.cal td.i3,.cal th.i4,.cal td.i4{position:sticky;z-index:2;background:var(--panel);box-sizing:border-box}
+#scCal th.lbl,#scCal td.lbl{width:200px;min-width:200px;max-width:200px}
+.cal th.i1,.cal td.i1{left:240px;width:118px;min-width:118px}
+.cal th.i2,.cal td.i2{left:358px;width:58px;min-width:58px}
+.cal th.i3,.cal td.i3{left:416px;width:62px;min-width:62px}
+.cal th.i4,.cal td.i4{left:478px;width:62px;min-width:62px;box-shadow:2px 0 0 var(--line)}
+.cal thead th.i1,.cal thead th.i2,.cal thead th.i3,.cal thead th.i4{z-index:4}
+.cal tr.grp td.i1,.cal tr.grp td.i2{background:var(--sunk)}
+.cal tr.picking td.inf{background:inherit}
+.cal.brief .inf{display:none}
+#scCal table.twohead thead tr.mrow th{height:26px;box-sizing:border-box;padding:0 8px;line-height:26px;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;border-bottom:1px solid var(--accent)}
+#scCal table.twohead thead tr.mrow th.sq,#scCal table.twohead thead tr.mrow th.lbl,#scCal table.twohead thead tr.mrow th.mi{z-index:6}
+#scCal table.twohead thead tr.mrow th.mi{position:sticky;left:240px;min-width:300px}
+#scCal table.twohead thead tr:nth-child(2) th{top:25px}
+#scCal table.twohead thead tr:nth-child(2) th.sq,#scCal table.twohead thead tr:nth-child(2) th.lbl{z-index:6}
+#scCal tbody tr:not(.grp):not(.bomrow) td.sq,#scCal tbody tr:not(.grp):not(.bomrow) td.lbl,#scCal tbody tr:not(.grp):not(.bomrow) td.inf{background:var(--side)}
+#scCal thead tr:nth-child(2) th.sq,#scCal thead tr:nth-child(2) th.lbl,#scCal thead tr:nth-child(2) th.inf{background:var(--side)}
+#scCal.brief td.lbl,#scCal.brief th.lbl,#scCal:not(.brief) td.i4,#scCal:not(.brief) th.i4{box-shadow:inset -2px 0 0 var(--accent-soft),2px 0 0 var(--line)}
+/* 加工排程：統一色系（左側、分類列、月份列同一底色）＋甘特條樣式 */
+#scCal{--side:var(--sunk)}
+#scCal table.twohead thead tr.mrow th{background:var(--sunk);border-bottom:1px solid var(--line)}
+#scCal table.twohead thead tr.mrow th.mth{border-left:1px solid var(--line)}
+#scCal.brief td.lbl,#scCal.brief th.lbl,#scCal:not(.brief) td.i4,#scCal:not(.brief) th.i4{box-shadow:1px 0 0 var(--line)}
+#scCal tbody td.d{border-bottom:1px solid var(--line)}
+#scCal td.d.on{background:linear-gradient(transparent 30%,color-mix(in srgb,var(--gold) 55%,transparent) 30% 70%,transparent 70%)}
+#scCal td.d.on.done{background:linear-gradient(transparent 32%,var(--ok-soft) 32% 68%,transparent 68%)}
+#scCal td.d.proc{background:linear-gradient(transparent 18%,var(--accent) 18% 82%,transparent 82%)}
+#scCal td.d.proc.bad{background:linear-gradient(transparent 18%,var(--warn) 18% 82%,transparent 82%)}
+#scCal td.d.draft{background:linear-gradient(transparent 18%,var(--accent) 18% 82%,transparent 82%);opacity:.7}
+#scCal td.d.ship{background:linear-gradient(transparent 18%,var(--bad) 18% 82%,transparent 82%)!important}
+#scCal td.d.proc,#scCal td.d.draft,#scCal td.d.ship{font-size:10.5px;letter-spacing:0}
+#scCal tr.picking td.d{background-color:transparent}
+#scCal tr.picking td.sq,#scCal tr.picking td.lbl,#scCal tr.picking td.inf{background:var(--accent-soft)}
+#scCal td.d.proc,#scCal td.d.draft{position:relative}
+#scCal .runl{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1}
+#scCal .mlab{position:sticky;left:250px;display:inline-block}
+#scCal:not(.brief) .mlab{left:550px}
+.cal .infbtn{float:right;font-size:11px;padding:1px 6px;margin-left:6px}
+.cal th.inf,.cal td.inf{font-size:12px;padding-left:6px;padding-right:6px;white-space:nowrap}
+.cal td.inf small{margin-left:4px;color:var(--mute);font-size:10.5px}
+.cal td.inf .pill{font-size:11px;padding:1px 6px}
+.cal td.d .q{font-size:9px;color:#fff;font-weight:700;letter-spacing:-.3px}
+.cal td.d.proc.bad .q{color:var(--ink)}
+.cal td.d.ship{background:var(--bad)!important;color:#fff!important;font-weight:700;font-size:11px}
+.cal td.d.proc,.cal td.d.draft{color:#fff;font-weight:700;font-size:11px}
+.pill.s-ship{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.pill.s-late{background:var(--bad);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--accent);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--accent);padding:5px 14px;font:inherit;font-weight:700;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--accent);color:#fff}
+.cal .shipin{font:inherit;font-size:12px;padding:2px 4px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
 .cal td.d.pstart{background:var(--ink)!important}
 .cal tr.picking td{background-color:var(--accent-soft)}
 .date{font-family:var(--mono);font-size:12.5px}
@@ -474,7 +525,7 @@ button.b.icon{width:34px;padding:0;font-size:18px;line-height:1;font-weight:700;
   <div class="panel">
     <div class="phead">
       <h2 class="one">加工排程<span>淺藍＝預計進貨、綠框＝實際到貨</span></h2>
-      <div class="pact"><span class="note" id="scHint"></span><button type="button" class="b admin-only p" id="scEdit">編輯</button><button type="button" class="b" id="scCancel" hidden>取消</button><button type="button" class="b p" id="scSave" hidden>儲存</button></div>
+      <div class="pact"><span class="note" id="scHint"></span><span class="seg" id="scTool" role="radiogroup" aria-label="設定項目" hidden><button type="button" role="radio" data-tool="proc" aria-checked="true">加工</button><button type="button" role="radio" data-tool="ship" aria-checked="false">配送</button></span><button type="button" class="b admin-only p" id="scEdit">編輯</button><button type="button" class="b" id="scCancel" hidden>取消</button><button type="button" class="b p" id="scSave" hidden>儲存</button></div>
     </div>
     <div class="cal" id="scCal"></div>
     <div class="legend"><span><i style="background:var(--gold)"></i>預計進貨</span><span><i style="background:var(--panel);box-shadow:inset 0 0 0 3px var(--ok)"></i>完全到貨（✓）</span><span><i style="background:var(--accent)"></i>加工作業</span><span><i style="background:repeating-linear-gradient(45deg,var(--accent) 0 3px,var(--gold) 3px 6px)"></i>加工早於進貨完成</span></div>
@@ -978,7 +1029,7 @@ function buildPlan(){
   PROC.forEach((r,i)=>{PLAN[i][0]={}});
   PROC.forEach((r,i)=>{
     const o=S.sched[r[0]];if(!o||!o.start||!o.end)return;
-    const wd=workDays(fromIso(o.start),fromIso(o.end));if(!wd.length)return;
+    const wd=Array.isArray(o.days)&&o.days.length?o.days.map(fromIso).sort((a,b)=>a-b):workDays(fromIso(o.start),fromIso(o.end));if(!wd.length)return;
     const per=Math.floor(r[3]/wd.length);let rest=r[3]-per*wd.length;
     wd.forEach(d=>{const q=per+(rest-->0?1:0);PLAN[i][0][key(d)]=q;const k=WD.findIndex(x=>+x===+d);if(k>=0)left[k]-=q});
   });
@@ -997,12 +1048,14 @@ const span=i=>{const ds=days(D(11,15),D(1,15)).filter(d=>PLAN[i][0][key(d)]>0);r
 const planTo=(i,w,d)=>Object.entries(PLAN[i][w]).reduce((a,[k,q])=>{const [m,dd]=k.split('-').map(Number);return a+(D(m,dd)<=d?q:0)},0);
 let edit=null; // 編輯模式：{d:{組合序:{start,end,first,reset}}}，按儲存才寫入
 const CALD=days(D(11,16),D(12,26));
+let SC_BRIEF=true;try{SC_BRIEF=localStorage.getItem('fb27-scinf')!=='1'}catch(e){}
+scCal.addEventListener('click',e=>{if(!e.target.closest('#scInfBtn'))return;SC_BRIEF=!SC_BRIEF;try{localStorage.setItem('fb27-scinf',SC_BRIEF?'0':'1')}catch(x){}renderSchedule()});
 function renderSchedule(){
   buildPlan();
-  scEdit.hidden=!!edit;scSave.hidden=scCancel.hidden=!edit;scEdit.disabled=!canWrite;
-  const nDraft=edit?Object.keys(edit.d).filter(k=>edit.d[k].reset||(edit.d[k].start&&!edit.d[k].first)).length:0;
+  scEdit.hidden=!!edit;scTool.hidden=!edit;scTool.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-checked',!!edit&&edit.tool===b.dataset.tool));scSave.hidden=scCancel.hidden=!edit;scEdit.disabled=!canWrite;
+  const nDraft=edit?Object.keys(edit.d).filter(k=>edit.d[k].reset||edit.d[k].days).length+Object.keys(edit.ship||{}).length:0;
   scSave.textContent=nDraft?`儲存（${nDraft}）`:'儲存';scSave.disabled=!nDraft;
-  scHint.textContent=edit?'點各列的開始日與結束日選區間，可一次改多列，按「儲存」才生效':'';
+  scHint.textContent=edit?(edit.tool==='ship'?'點各列的日期格設定配送日，再點同一格取消':'逐格點選各列的加工日，再點一次取消')+'，可一次改多列，按「儲存」才生效':'';
   const tot=PROC.reduce((a,r)=>a+r[3],0);
   const manual=PROC.filter(r=>(S.sched[r[0]]||{}).start).length;
   const early=PROC.filter((r,i)=>{const s=span(i);return s&&s[0]<=ready(i)}).length;
@@ -1019,29 +1072,35 @@ function renderSchedule(){
     ['超出產能天數',over,over?'請分散時段或加派人力':'產能足夠'],
   ].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
   const months=[];CALD.forEach(d=>{const m=d.getMonth()+1,l=months[months.length-1];l&&l.m===m?l.n++:months.push({m,n:1})});
-  let h=`<table class="twohead"><thead><tr class="mrow"><th class="sq"></th><th class="lbl"></th><th colspan="4"></th>${months.map(x=>`<th class="mth" colspan="${x.n}">${x.m} 月</th>`).join('')}</tr><tr><th class="sq">序</th><th class="lbl">組合</th><th>加工時段</th><th class="n">組數</th><th>預計進貨</th><th>完全到貨</th>${CALD.map(d=>`<th class="d ${d.getDay()===0?'we':''} ${+d===+TODAY?'now':''}">${d.getDate()}${WD_TAG(d)}</th>`).join('')}</tr></thead><tbody>`;
+  let h=`<table class="twohead"><thead><tr class="mrow"><th class="sq"></th><th class="lbl"></th><th class="inf mi" colspan="4"></th>${months.map(x=>`<th class="mth" colspan="${x.n}"><span class="mlab">${x.m} 月</span></th>`).join('')}</tr><tr><th class="sq">序</th><th class="lbl">組合<button type="button" class="b sm infbtn" id="scInfBtn" aria-expanded="${!SC_BRIEF}" title="${SC_BRIEF?'展開加工時段、組數、到貨、配送':'收起詳細欄位'}">${SC_BRIEF?'詳細 ▸':'◂ 收起'}</button></th><th class="inf i1">加工時段</th><th class="n inf i2">組數</th><th class="inf i3">到貨</th><th class="inf i4">配送</th>${CALD.map(d=>`<th class="d ${d.getDay()===0?'we':''} ${+d===+TODAY?'now':''}">${d.getDate()}${WD_TAG(d)}</th>`).join('')}</tr></thead><tbody>`;
   let cat='';
   PROC.forEach((r,i)=>{
     if(r[1]!==cat){cat=r[1];h+=`<tr class="grp"><td class="sq"></td><td class="lbl">${esc(cat)}</td><td colspan="${CALD.length+4}"></td></tr>`}
     const s=span(i),man=!!(S.sched[r[0]]||{}).start,conflict=s&&s[0]<=ready(i),arr=arrived(i);
-    const dr=edit&&edit.d[r[0]],changed=dr&&(dr.reset||(dr.start&&!dr.first));
-    const ds=dr&&dr.start?fromIso(dr.start):null,de=dr&&dr.end?fromIso(dr.end):null;
-    let txt=s?`${fmt(s[0])}–${fmt(s[1])}`:'—';
-    if(dr&&dr.first)txt=fmt(fromIso(dr.first))+' → 點結束日';else if(dr&&dr.reset)txt='改回自動';else if(ds)txt=`${fmt(ds)}–${fmt(de)}`;
-    h+=`<tr class="${changed||dr&&dr.first?'picking':''}"><td class="sq n">${r[0]}</td><td class="lbl" title="${esc(r[2])}"><button type="button" class="exp" data-exp="${r[0]}" aria-expanded="${OPEN_BOM.has(r[0])}" aria-label="展開內容物">${OPEN_BOM.has(r[0])?'▾':'▸'}</button>${imgBtn(INMAP[i])}${esc(r[2].replace(/^[\d,]+元/,''))}</td><td><span class="rng"><span class="date">${txt}</span>${changed?'<span class="pill s-warn">未儲存</span>':man?'<span class="pill s-warn">手動</span>':''}${edit&&man&&!(dr&&dr.reset)?`<button type="button" class="b sm" data-reset="${r[0]}">改回自動</button>`:''}${conflict&&!edit?'<span class="pill s-bad">早於到貨</span>':''}</span></td>
-    <td class="n">${num(r[3])}</td>
-    <td>${(w=>`${fmt(w[0])}-${fmt(w[1])}`)(bomWin(i))}</td>
-    <td>${arr?`<span class="pill s-ok">${fmt(arr)}</span>`:bom(i).length?`<span class="pill s-idle">${arrCount(i)}/${bom(i).length} 到齊</span>`:'<span class="pill s-warn">未設定</span>'}</td>
-    ${CALD.map(d=>{
-      const q=PLAN[i][0][key(d)]||0,inb=d>=bomWin(i)[0]&&d<=bomWin(i)[1],isArr=arr&&+d===+arr;
-      const useDraft=dr&&!dr.reset&&ds&&!dr.first,inDraft=useDraft&&d>=ds&&d<=de&&d.getDay()!==0;
-      const base=useDraft||(dr&&dr.first)?(inDraft?'draft':inb?'on':''):(q?(d<=ready(i)?'proc bad':'proc'):inb?'on':'');
-      const cls=['d',edit?'pk':'',base,isArr?'arr':'',dr&&dr.first===iso(d)?'pstart':''].join(' ');
-      return `<td class="${cls}" data-r="${r[0]}" data-d="${iso(d)}" title="${fmt(d)}${inb?'｜預計進貨':''}${isArr?'｜完全到貨':''}${q?'｜加工 '+num(q)+' 組':''}">${isArr?'✓':''}</td>`}).join('')}</tr>`;
+    const shipV=edit&&edit.ship&&r[0] in edit.ship?edit.ship[r[0]]:shipOf(r[0]),shipD=shipV?fromIso(shipV):null,shipLate=shipD&&s&&shipD<s[1];
+    const dr=edit&&edit.d[r[0]],changed=dr&&(dr.reset||dr.days);
+    const nDays=CALD.filter(d=>PLAN[i][0][key(d)]>0).length;
+    const rg=(a,b,n)=>`${fmt(a)}${+a===+b?'':'–'+fmt(b)}<small>${n}天</small>`;
+    let txt=s?rg(s[0],s[1],nDays):'—';
+    if(dr&&dr.reset)txt='改回自動';else if(dr&&dr.days)txt=dr.days.length?rg(fromIso(dr.days[0]),fromIso(dr.days[dr.days.length-1]),dr.days.length):'未選日期';
+    h+=`<tr class="${changed?'picking':''}"><td class="sq n">${r[0]}</td><td class="lbl" title="${esc(r[2])}"><button type="button" class="exp" data-exp="${r[0]}" aria-expanded="${OPEN_BOM.has(r[0])}" aria-label="展開內容物">${OPEN_BOM.has(r[0])?'▾':'▸'}</button>${imgBtn(INMAP[i])}${esc(r[2].replace(/^[\d,]+元/,''))}</td><td class="inf i1"><span class="rng"><span class="date">${txt}</span>${changed?'<span class="pill s-warn">未儲存</span>':man?'<span class="pill s-warn">手動</span>':''}${edit&&man&&!(dr&&dr.reset)?`<button type="button" class="b sm" data-reset="${r[0]}">改回自動</button>`:''}${conflict&&!edit?'<span class="pill s-bad">早於到貨</span>':''}</span></td>
+    <td class="n inf i2">${num(r[3])}</td>
+    <td class="inf i3" title="預計進貨 ${(w=>`${fmt(w[0])}–${fmt(w[1])}`)(bomWin(i))}">${arr?`<span class="pill s-ok">${fmt(arr)}</span>`:bom(i).length?`<span class="pill s-idle">${arrCount(i)}/${bom(i).length}</span>`:'<span class="pill s-warn">未設定</span>'}</td>
+    <td class="inf i4">${edit&&edit.ship&&r[0] in edit.ship?`<span class="pill s-warn">${shipD?fmt(shipD):'取消'}・未儲存</span>`:shipD?`<span class="pill ${shipLate?'s-late':'s-ship'}" title="${shipLate?'配送日早於加工完成日':''}">${fmt(shipD)}${shipLate?' ⚠':''}</span>`:'<span class="note">—</span>'}</td>
+    ${CALD.map((d,j)=>{
+      const isP=x=>useDraft?dr.days.includes(iso(x)):(PLAN[i][0][key(x)]||0)>0;
+      const runLab=j0=>{let n=1;while(j0+n<CALD.length&&isP(CALD[j0+n])&&!(shipD&&+CALD[j0+n]===+shipD))n++;return n>1?`<span class="runl" style="width:${n*100}%">加</span>`:'加'};
+      const q=PLAN[i][0][key(d)]||0,pd=j>0?CALD[j-1]:null,inb=d>=bomWin(i)[0]&&d<=bomWin(i)[1],isArr=arr&&+d===+arr;
+      const useDraft=dr&&!dr.reset&&dr.days,inDraft=useDraft&&dr.days.includes(iso(d));
+      const base=useDraft?(inDraft?'draft':inb?'on':''):(q?(d<=ready(i)?'proc bad':'proc'):inb?'on':'');
+      const isShip=shipD&&+d===+shipD;
+      const cls=['d',edit?'pk':'',base,isArr?'arr':'',isShip?'ship':''].join(' ');
+      return `<td class="${cls}" data-r="${r[0]}" data-d="${iso(d)}" title="${fmt(d)}${inb?'｜預計進貨':''}${isArr?'｜完全到貨':''}${isShip?'｜配送日':''}${q?'｜加工 '+num(q)+' 組':''}">${isShip?'配':((q&&!useDraft)||inDraft)&&!(pd&&isP(pd))?runLab(j):isArr&&!q&&!inDraft?'✓':''}</td>`}).join('')}</tr>`;
     if(OPEN_BOM.has(r[0]))h+=bomRow(i);
   });
-  h+=`<tr class="grp"><td class="sq"></td><td class="lbl">每日加工量</td><td></td><td class="n">${num(tot)}</td><td colspan="2"></td>${load.map(q=>`<td class="d" style="font-size:9px;${q>CAP[0]?'color:var(--bad)':''}" title="${num(q)} 組">${q?Math.round(q/100)/10+'k':''}</td>`).join('')}</tr>`;
-  scCal.innerHTML=h+'</tbody></table>';
+  scCal.innerHTML=h+'</tbody></table>';scCal.classList.toggle('brief',SC_BRIEF);
+  if(!scCal.dataset.scrolled&&scCal.offsetWidth){scCal.dataset.scrolled='1';const n=scCal.querySelector('th.d.now')||scCal.querySelector('th.d');const lb=scCal.querySelector('thead tr:nth-child(2) th.lbl');
+    if(n&&lb)scCal.scrollLeft=Math.max(0,n.offsetLeft-lb.offsetLeft-lb.offsetWidth-26*7-(SC_BRIEF?0:scCal.querySelector('th.i4').offsetLeft+scCal.querySelector('th.i4').offsetWidth-lb.offsetLeft-lb.offsetWidth))}
 }
 
 // ---------- 組合內容物：展開查看與綁定設定 ----------
@@ -1080,27 +1139,36 @@ bomForm.addEventListener('submit',async e=>{
   bomModal.hidden=true;OPEN_BOM.add(bomId);emit();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!bomModal.hidden)bomModal.hidden=true});
-scEdit.addEventListener('click',()=>{if(!canWrite)return;edit={d:{}};banner('');renderSchedule()});
+const shipOf=id=>((S.ship||{}).map||{})[id]||'';
+scEdit.addEventListener('click',()=>{if(!canWrite)return;edit={d:{},ship:{},tool:'proc'};banner('');renderSchedule()});
 scCancel.addEventListener('click',()=>{edit=null;banner('');renderSchedule()});
 scSave.addEventListener('click',async()=>{
-  const ids=Object.keys(edit.d).filter(k=>edit.d[k].reset||(edit.d[k].start&&!edit.d[k].first));
-  const bad=ids.filter(k=>!edit.d[k].reset&&!workDays(fromIso(edit.d[k].start),fromIso(edit.d[k].end)).length);
-  if(bad.length){banner(`序 ${bad.join('、')} 選取的區間只有週日，請重新選擇。`);return}
-  const d=edit.d;edit=null;banner('');
+  const ids=Object.keys(edit.d).filter(k=>edit.d[k].reset||edit.d[k].days);
+  const bad=ids.filter(k=>!edit.d[k].reset&&!edit.d[k].days.length);
+  if(bad.length){banner(`序 ${bad.join('、')} 沒有選任何加工日；要交給系統自動排請按「改回自動」。`);return}
+  const d=edit.d,sh=edit.ship||{};edit=null;banner('');
+  if(Object.keys(sh).length){
+    const map=Object.assign({},(S.ship||{}).map);Object.entries(sh).forEach(([k,v])=>{if(v)map[k]=v;else delete map[k]});
+    S.ship={map};emit();if(db){try{await db.doc('layout/ship').set({map,at:Date.now()})}catch(err){banner('配送日儲存失敗（'+(err&&err.code||'unknown')+'）。')}}
+  }
   for(const k of ids){
     if(d[k].reset){delete S.sched[k];emit();if(db){try{await db.collection('sched').doc(k).delete()}catch(err){banner('還原自動排程失敗（'+(err&&err.code||'unknown')+'）。')}}}
-    else await write('sched',k,{start:d[k].start,end:d[k].end,at:Date.now()});
+    else{const ds=d[k].days;await write('sched',k,{days:ds,start:ds[0],end:ds[ds.length-1],at:Date.now()})}
   }
   renderSchedule();
 });
+scTool.addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b||!edit)return;
+  edit.tool=b.dataset.tool;renderSchedule()});
 scCal.addEventListener('click',e=>{
   if(!edit)return;
   const rs=e.target.dataset&&e.target.dataset.reset;
   if(rs){edit.d[rs]={reset:true};renderSchedule();return}
   const td=e.target.closest('td.pk');if(!td)return;
-  const id=td.dataset.r,dr=edit.d[id]&&!edit.d[id].reset?edit.d[id]:(edit.d[id]={});
-  if(!dr.first){dr.first=td.dataset.d}
-  else{let a=dr.first,b=td.dataset.d;if(b<a)[a,b]=[b,a];dr.start=a;dr.end=b;dr.first=''}
+  if(edit.tool==='ship'){const id=+td.dataset.r,cur=id in edit.ship?edit.ship[id]:shipOf(id),v=cur===td.dataset.d?'':td.dataset.d;
+    if(v===shipOf(id))delete edit.ship[id];else edit.ship[id]=v;renderSchedule();return}
+  const id=td.dataset.r,i=PROC.findIndex(r=>String(r[0])===id);
+  const dr=edit.d[id]&&!edit.d[id].reset&&edit.d[id].days?edit.d[id]:(edit.d[id]={days:CALD.filter(d=>PLAN[i][0][key(d)]>0).map(iso)});
+  const k=dr.days.indexOf(td.dataset.d);k>=0?dr.days.splice(k,1):dr.days.push(td.dataset.d);dr.days.sort();
   renderSchedule();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&edit&&!view.startsWith('f')){edit=null;renderSchedule()}});
@@ -1909,6 +1977,7 @@ async function connectFirestore(){
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s);emit()},e=>{setSync('off','連線中斷，請重新整理')});
   sub('inb',s=>{S.inb={};s.docs.forEach(d=>S.inb[d.id]=d.data());rebuildINB()});
   sub('proc',s=>{S.proc={};s.docs.forEach(d=>S.proc[d.id]=d.data())});
+  db.doc('layout/ship').onSnapshot(d=>{S.ship=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/bom').onSnapshot(d=>{S.bom=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/days').onSnapshot(d=>{S.days=d.exists?d.data():null;emit()},()=>{});
   db.doc('layout/stockadd').onSnapshot(d=>{S.stockadd=d.exists?d.data():null;emit()},()=>{});
